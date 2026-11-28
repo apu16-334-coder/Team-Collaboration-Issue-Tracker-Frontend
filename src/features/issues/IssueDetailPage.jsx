@@ -8,6 +8,9 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../auth/AuthContext";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
+import IssueForm from "./IssueForm";
+import Modal from "../../shared/ui/Modal";
+import formatDate from "../../shared/utils/formatDate";
 
 const metaStyle = {
     display: "flex",
@@ -22,16 +25,23 @@ function IssueDetailPage() {
 
     const { user } = useContext(AuthContext);
 
-    const { mutate, isLoading: isLoadingIssue, errorIssue } = useMutation();
+    const { mutate, isLoading: isLoadingIssue } = useMutation();
 
     const { response, isLoading, error, refetch } = useApi(`/issues/${issueId}`);
+
+    const { response: responseProject } = useApi(`/projects/${response?.data.project.id}`, { skip: !response });
+
+    const { response: responseTeam } = useApi(`/teams/${responseProject?.data.team.id}`, { skip: !responseProject });
 
     // State for the three actions below — you wire the actual Modal/ConfirmDialog
     // bodies and submit handlers; these just control which one is open.
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [editError, setEditError] = useState(null);
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [cancelError, setCancelError] = useState(false);
     const [statusDraft, setStatusDraft] = useState("");
+    const [reopneError, setReopenError] = useState(null);
+    const [statusError, setStatusError] = useState(null);
 
     if (isLoading) return <Spinner label="Loading issue..." />;
 
@@ -53,23 +63,34 @@ function IssueDetailPage() {
     async function handleReopen() {
         const response = await mutate('patch', `/issues/${issueId}/re-open`);
         if (response.ok) refetch();
+        else setReopenError(response.error);
     }
 
     async function handleStatusUpdate() {
         const response = await mutate('patch', `/issues/${issueId}`, { status: statusDraft });
         if (response.ok) refetch();
+        else setStatusError(response.error)
     }
 
     async function handleCancel() {
         setCancelError(false);
         const response = await mutate('delete', `/issues/${issueId}`, { status: 'cancelled' });
 
-        if(!response.ok) setCancelError(true)
+        if (!response.ok) setCancelError(true)
         else { setIsCancelOpen(false); refetch(); }
     }
 
+    async function handleEdit(data) {
+        setEditError(null);
 
+        const response = await mutate('patch', `/issues/${issue.id}/`, data);
 
+        if (response.ok) { setIsEditOpen(false); refetch() }
+        else setEditError(response.error);
+    }
+
+    // Don't let the backdrop or × close the dialog while the request is running.
+    const handleClose = isLoading ? () => { } : () => setIsEditOpen(false);
 
     return (
         <>
@@ -83,6 +104,10 @@ function IssueDetailPage() {
                     <button onClick={() => setIsEditOpen(true)}>Edit</button>
                 )}
             </div>
+
+            <Modal isOpen={isEditOpen} onClose={handleClose} title='Edit Issue'>
+                <IssueForm issue={issue} onSubmit={handleEdit} onCancel={handleClose} team={responseTeam?.data} error={editError} />
+            </Modal>
 
             {issue.status === "cancelled" && (
                 <p style={{ color: "#a00" }}>This issue was cancelled.</p>
@@ -105,21 +130,9 @@ function IssueDetailPage() {
                 <div>
                     <button onClick={handleReopen}>Re-open</button>
 
-                    {errorIssue && <p style={{ color: "red" }}>{errorIssue.message}</p>}
+                    {reopneError && <p style={{ color: "red" }}>{reopneError.message}</p>}
                 </div>
             )}
-
-            {/* Issue cancel confirm Dialog */}
-            <ConfirmDialog
-                isOpen={isCancelOpen} 
-                title="Cancel issue?" 
-                message='This issue will be cancelled'
-                confirmLabel='Confirm'
-                onConfirm={handleCancel}
-                onCancel={() => setIsCancelOpen(false)}
-                isLoading={isLoadingIssue}
-                error={cancelError}
-            />
 
             {/* Status change: separate gate from Edit — an assignee-only member
                 gets this control even with no Edit button above. */}
@@ -138,7 +151,7 @@ function IssueDetailPage() {
                             Update Status
                         </button>
                     </div>
-                    {errorIssue && <p style={{ color: "red" }}>{errorIssue.message}</p>}
+                    {statusError && <p style={{ color: "red" }}>{statusError.message}</p>}
                 </>
             )}
 
@@ -148,6 +161,18 @@ function IssueDetailPage() {
                     Cancel
                 </button>
             )}
+
+            {/* Issue cancel confirm Dialog */}
+            <ConfirmDialog
+                isOpen={isCancelOpen}
+                title="Cancel issue?"
+                message='This issue will be cancelled'
+                confirmLabel='Confirm'
+                onConfirm={handleCancel}
+                onCancel={() => setIsCancelOpen(false)}
+                isLoading={isLoadingIssue}
+                error={cancelError}
+            />
 
             {issue.description && <p style={{ whiteSpace: "pre-wrap" }}>{issue.description}</p>}
 

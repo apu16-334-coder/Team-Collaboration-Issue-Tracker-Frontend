@@ -91,8 +91,8 @@ export function allowedProjectStatuses(user) {
 // `status` is not here: its control is gated by can.changeIssueStatus and
 // filled from allowedIssueStatuses. Only a lead may change `assignedTo`.
 export function editableIssueFields(user) {
-    if (isLead(user)) return ['title', 'description', 'priority', 'type', 'project', 'assignedTo', 'dueDate'];
-    if (isMember(user)) return ['title', 'description', 'priority', 'type', 'project'];
+    if (isLead(user)) return ['title', 'description', 'priority', 'type', 'assignedTo', 'dueDate'];
+    if (isMember(user)) return ['title', 'description', 'priority', 'type'];
     return [];
 }
 
