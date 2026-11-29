@@ -77,7 +77,7 @@ function IssueDetailPage() {
 
     async function handleCancel() {
         setCancelError(false);
-        const response = await mutate('delete', `/issues/${issueId}`, { status: 'cancelled' });
+        const response = await mutate('delete', `/issues/${issueId}`);
 
         if (!response.ok) setCancelError(true)
         else { setIsCancelOpen(false); refetch(); }
@@ -93,7 +93,7 @@ function IssueDetailPage() {
     }
 
     // Don't let the backdrop or × close the dialog while the request is running.
-    const handleClose = isLoading ? () => { } : () => setIsEditOpen(false);
+    const handleClose = isLoadingIssue ? () => { } : () => setIsEditOpen(false);
 
     return (
         <>
