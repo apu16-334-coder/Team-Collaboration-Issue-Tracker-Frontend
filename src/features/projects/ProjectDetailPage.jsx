@@ -4,13 +4,26 @@ import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
 import formatDate from "../../shared/utils/formatDate";
 import ProjectIssuesSection from "./ProjectIssuesSection";
+import { can } from "../auth/permissions";
+import { useContext, useState } from "react";
+import { AuthContext } from "../auth/AuthContext";
+import { VISIBLE_PROJECT_STATUSES } from "./projectOptions";
+import useMutation from "../../shared/hooks/useMutation";
+
+const allowedProjectStatuses = ['planning', 'active', 'on_hold', 'completed'];
 
 function ProjectDetailPage() {
+    const [statusDraft, setStatusDraft] = useState("");
+    const [statusError, setStatusError] = useState("");
+
+    const { user } = useContext(AuthContext);
     const { projectId } = useParams();
     const navigate = useNavigate();
 
+    const { mutate, isLoading: isLoadingProject } = useMutation();
+
     const { response, isLoading, error, refetch } = useApi(`/projects/${projectId}`);
-    
+
     if (isLoading) return <Spinner label="Loading project..." />;
     // The page decides nothing about access: the backend answers 403/404 and we display it.
     // Returning here also means the tabs never mount, so they never fire a second failing request.
@@ -22,6 +35,14 @@ function ProjectDetailPage() {
 
     const project = response?.data ?? null;
     if (!project) return null;
+
+    async function handleStatusUpdate() {
+        setStatusError(null);
+
+        const response = await mutate('patch', `/projects/${projectId}`, { status: statusDraft });
+        if(response.ok) refetch();
+        else setStatusError(response.error);
+    }
 
     return (
         <>
@@ -36,6 +57,26 @@ function ProjectDetailPage() {
                     <span>No team</span>
                 )}
             </div>
+
+            {/* Status change: separate gate from Edit */}
+            {can.editProject(user) && (
+                <>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center", margin: "12px 0" }}>
+                        <select
+                            value={statusDraft || project.status}
+                            onChange={(event) => setStatusDraft(event.target.value)}
+                        >
+                            {allowedProjectStatuses.map((status) => (
+                                <option key={status} value={status}>{status.replace("_", " ")}</option>
+                            ))}
+                        </select>
+                        <button onClick={handleStatusUpdate} disabled={!statusDraft || statusDraft === project.status}>
+                            Update Status
+                        </button>
+                    </div>
+                    {statusError && <p style={{ color: "red" }}>{statusError.message}</p>}
+                </>
+            )}
 
             {project.description && <p style={{ whiteSpace: "pre-wrap" }} >{project.description}</p>}
 

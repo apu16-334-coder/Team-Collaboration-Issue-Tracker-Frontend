@@ -51,7 +51,7 @@ function ProjectIssuesSection({ project }) {
         <>
             {/* ── Header Row with New Issue Button ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-                <h3 style={{ marginBottom: 0 }}>Issue List</h3>
+                <h2 style={{ marginBottom: 0 }}>Issue List</h2>
                 <button type="button" onClick={() => setIscreateOpen(true)}>
                     + New Issue
                 </button>

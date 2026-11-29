@@ -79,12 +79,6 @@ export function editableProjectFields(user) {
     return [];
 }
 
-// Statuses a project can be set to. cancelled/archived are reached only
-// through Delete, never through this list.
-export function allowedProjectStatuses(user) {
-    return can.editProject(user) ? ['planning', 'active', 'on_hold', 'completed'] : [];
-}
-
 // Fields the issue edit form may show. Role-based only (no issue argument),
 // so it knows nothing about the user's relationship to the issue: only call it
 // when can.editIssue(user) is true.

@@ -69,6 +69,7 @@ function IssueDetailPage() {
     }
 
     async function handleStatusUpdate() {
+        setStatusError(null);
         const response = await mutate('patch', `/issues/${issueId}`, { status: statusDraft });
         if (response.ok) refetch();
         else setStatusError(response.error)
