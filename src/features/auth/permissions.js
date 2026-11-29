@@ -41,6 +41,7 @@ export const can = {
     createProject: (user) => isLead(user),
     editProject: (user) => isAdmin(user) || isLead(user),
     deleteProject: (user) => isAdmin(user), // archive or cancel
+    activeProject: (user) => isAdmin(user), // active
     createIssue: (user) => isLead(user) || isMember(user),
     // Create form only: lead picks any team member, member can only assign
     // themselves. On the edit form use editableIssueFields instead.

@@ -7,7 +7,6 @@ import ProjectIssuesSection from "./ProjectIssuesSection";
 import { can } from "../auth/permissions";
 import { useContext, useState } from "react";
 import { AuthContext } from "../auth/AuthContext";
-import { VISIBLE_PROJECT_STATUSES } from "./projectOptions";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 
@@ -18,6 +17,7 @@ function ProjectDetailPage() {
     const [statusError, setStatusError] = useState(null);
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [cancelError, setCancelError] = useState(null);
+    const [activeError, setActiveError] = useState(null);
 
     const { user } = useContext(AuthContext);
     const { projectId } = useParams();
@@ -57,6 +57,14 @@ function ProjectDetailPage() {
         else setStatusError(response.error);
     }
 
+    async function handleActive() {
+        setActiveError(null);
+
+        const response = await mutate('patch', `/projects/${project.id}/activate`);
+        if (response.ok) refetch();
+        else setActiveError(response.error);
+    }
+
     return (
         <>
             <h1>{project.title}</h1>
@@ -71,8 +79,17 @@ function ProjectDetailPage() {
                 )}
             </div>
 
+            {/* reopen cancelled issue. */}
+            {can.activeProject(user) && project.status === "cancelled" && (
+                <div>
+                    <button onClick={handleActive} >Active</button>
+
+                    {activeError && <p style={{ color: "red" }}>{activeError.message}</p>}
+                </div>
+            )}
+           
             {/* Status change: separate gate from Edit */}
-            {can.editProject(user) && (
+            {can.editProject(user) && project.status !== "cancelled" && project.status !== "archived" && (
                 <>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", margin: "12px 0" }}>
                         <select
