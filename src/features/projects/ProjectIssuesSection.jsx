@@ -7,10 +7,19 @@ import useListQuery from "../../shared/hooks/useListQuery";
 import { ISSUE_SORT_OPTIONS } from '../issues/issueOptions'
 import SortSelect from "../../shared/ui/SortSelect";
 import useApi from "../../shared/hooks/useApi";
+import { useState } from "react";
+import useMutation from "../../shared/hooks/useMutation";
+import Modal from "../../shared/ui/Modal";
+import IssueForm from "../issues/IssueForm";
 
 const filterKeys = ["search", "status", "priority", "type", "assignedTo"]
 
 function ProjectIssuesSection({ project }) {
+    const [isCreateOpen, setIscreateOpen] = useState(false);
+    const [createError, setCreateError] = useState(null);
+
+    const { mutate, isLoading: isCreateLoading } = useMutation();
+
     const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys });
 
     const { response, isLoading, error, refetch } = useApi(`/projects/${project.id}/issues`, { skip: !project, params });
@@ -24,9 +33,34 @@ function ProjectIssuesSection({ project }) {
     const issues = response?.data ?? [];
     const total = response?.total ?? 0;
 
+    async function handleCreate(data) {
+        const updatedData = { ...data, project: project.id }
+        if(updatedData.assignedTo === '') delete updatedData.assignedTo;
+
+        setCreateError(null);
+        const response = await mutate('post', '/issues', updatedData);
+
+        if (response.ok) { setIscreateOpen(false); refetch() }
+        else setCreateError(response.error);
+    }
+
+    // Don't let the backdrop or × close the dialog while the request is running.
+    const handleClose = isCreateLoading ? () => { } : () => setIscreateOpen(false);
+
     return (
         <>
-            <h3>Issue List</h3>
+            {/* ── Header Row with New Issue Button ── */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+                <h3 style={{ marginBottom: 0 }}>Issue List</h3>
+                <button type="button" onClick={() => setIscreateOpen(true)}>
+                    + New Issue
+                </button>
+            </div>
+
+            <Modal isOpen={isCreateOpen} onClose={handleClose} title='Create Issue' >
+                <IssueForm onSubmit={handleCreate} onCancel={handleClose} teamMembers={teamMembers} error={setCreateError} />
+            </Modal>
+
             <IssueFilter
                 key={`${params.search ?? ""}|${params.status ?? ""}|${params.priority ?? ""}|${params.type ?? ""}|${params.assignedTo ?? ""}`}
                 applied={params}

@@ -33,6 +33,8 @@ function IssueDetailPage() {
 
     const { response: responseTeam } = useApi(`/teams/${responseProject?.data.team.id}`, { skip: !responseProject });
 
+    const teamMembers = responseTeam?.data?.members ?? [];
+
     // State for the three actions below — you wire the actual Modal/ConfirmDialog
     // bodies and submit handlers; these just control which one is open.
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -106,7 +108,7 @@ function IssueDetailPage() {
             </div>
 
             <Modal isOpen={isEditOpen} onClose={handleClose} title='Edit Issue'>
-                <IssueForm issue={issue} onSubmit={handleEdit} onCancel={handleClose} team={responseTeam?.data} error={editError} />
+                <IssueForm issue={issue} onSubmit={handleEdit} onCancel={handleClose} teamMembers={teamMembers} error={editError} />
             </Modal>
 
             {issue.status === "cancelled" && (

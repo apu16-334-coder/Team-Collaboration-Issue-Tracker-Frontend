@@ -4,9 +4,9 @@ import { AuthContext } from "../auth/AuthContext";
 import { isLead, isMember, editableIssueFields } from "../auth/permissions";
 import { ISSUE_PRIORITIES, ISSUE_TYPES } from "./issueOptions";
 
-function IssueForm({ issue = null, onSubmit, onCancel, team=null, error=null }) {
+function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null }) {
     const { user } = useContext(AuthContext);
-    
+
     const [draft, setDraft] = useState({
         title: issue?.title ?? "",
         description: issue?.description ?? "",
@@ -18,7 +18,7 @@ function IssueForm({ issue = null, onSubmit, onCancel, team=null, error=null }) 
 
     const isEditing = !!issue;
 
-    const fields = isEditing ? editableIssueFields(user) : ["title", "description", "priority", "type", "dueDate", "assignedTo"];
+    const fields = editableIssueFields(user);
     const canShow = (field) => fields.includes(field);
 
     function handleChange(event) {
@@ -27,7 +27,8 @@ function IssueForm({ issue = null, onSubmit, onCancel, team=null, error=null }) 
     }
 
     function handleAssignedToMe(event) {
-        setDraft(prev => ({...prev, 
+        setDraft(prev => ({
+            ...prev,
             assignedTo: event.target.checked ? user.id : ''
         }))
     }
@@ -37,15 +38,13 @@ function IssueForm({ issue = null, onSubmit, onCancel, team=null, error=null }) 
         onSubmit(draft);
     }
 
-    const teamMembers = team?.members ?? [];
-
     // Structure helpers
     const fieldGroup = { display: "flex", flexDirection: "column", gap: "4px" };
     const labelStyle = { fontWeight: "500", fontSize: "14px" };
 
     return (
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "600px" }}>
-            
+
             {/* ── Block 1: Main Content ── */}
             {canShow("title") && (
                 <div style={fieldGroup}>
