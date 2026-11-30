@@ -4,17 +4,19 @@ import { AuthContext } from "../auth/AuthContext";
 import { isLead, isMember, editableIssueFields } from "../auth/permissions";
 import { ISSUE_PRIORITIES, ISSUE_TYPES } from "./issueOptions";
 
-function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null }) {
+function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null, isLoading }) {
     const { user } = useContext(AuthContext);
 
-    const [draft, setDraft] = useState({
+    const issueObj = {
         title: issue?.title ?? "",
         description: issue?.description ?? "",
         priority: issue?.priority ?? "low",
         type: issue?.type ?? "task",
         dueDate: issue?.dueDate?.slice(0, 10) ?? "",
         assignedTo: issue?.assignedTo?.id ?? "",
-    });
+    }
+
+    const [draft, setDraft] = useState(issueObj);
 
     const isEditing = !!issue;
 
@@ -36,6 +38,12 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
     function handleSubmit(event) {
         event.preventDefault();
         onSubmit(draft);
+    }
+
+    let buttonName = isEditing ? "Save" : "Create issue"
+
+    if(isLoading) {
+        buttonName = isEditing ? "Saving..." : "Creating..."
     }
 
     // Structure helpers
@@ -128,9 +136,16 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
                 </div>
             )}
 
+            {error && <p style={{ color: "red", margin: 0 }}>{error.message}</p>}
+
             {/* ── Block 4: Actions ── */}
-            <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
-                <button type="submit">{isEditing ? "Save" : "Create issue"}</button>
+            <div style={{ display: "flex", gap: "8px", marginTop: "px" }}>
+                <button
+                    disabled={isLoading ||
+                        (isEditing && JSON.stringify(issueObj)=== JSON.stringify(draft))
+                    }
+                    type="submit">{buttonName}
+                </button>
                 <button type="button" onClick={onCancel}>Cancel</button>
             </div>
         </form>

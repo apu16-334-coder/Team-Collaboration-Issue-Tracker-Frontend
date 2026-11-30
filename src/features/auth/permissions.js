@@ -39,7 +39,7 @@ export const can = {
     manageUsers: (user) => isAdmin(user),
     manageTeams: (user) => isAdmin(user),
     createProject: (user) => isLead(user),
-    editProject: (user) => isAdmin(user) || isLead(user),
+    editProject: (user) => isLead(user),
     deleteProject: (user) => isAdmin(user), // archive or cancel
     activeProject: (user) => isAdmin(user), // active
     createIssue: (user) => isLead(user) || isMember(user),
@@ -75,9 +75,7 @@ export const can = {
 // Fields the project edit form may show. Status and team are in the list, so
 // the form checks `fields.includes('team')` rather than the role.
 export function editableProjectFields(user) {
-    if (isAdmin(user)) return ['title', 'description', 'status', 'team', 'dueDate'];
-    if (isLead(user)) return ['title', 'description', 'status'];
-    return [];
+    return ['title', 'description', 'status'];
 }
 
 // Fields the issue edit form may show. Role-based only (no issue argument),

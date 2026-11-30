@@ -86,6 +86,8 @@ function IssueDetailPage() {
     async function handleEdit(data) {
         setEditError(null);
 
+        if(data.assignedTo === '') delete data.assignedTo;
+
         const response = await mutate('patch', `/issues/${issue.id}/`, data);
 
         if (response.ok) { setIsEditOpen(false); refetch() }
@@ -108,8 +110,19 @@ function IssueDetailPage() {
                 )}
             </div>
 
-            <Modal isOpen={isEditOpen} onClose={handleClose} title='Edit Issue'>
-                <IssueForm issue={issue} onSubmit={handleEdit} onCancel={handleClose} teamMembers={teamMembers} error={editError} />
+            <Modal
+                isOpen={isEditOpen}
+                onClose={handleClose}
+                title='Edit Issue'>
+
+                <IssueForm
+                    issue={issue}
+                    onSubmit={handleEdit}
+                    onCancel={handleClose}
+                    teamMembers={teamMembers}
+                    error={editError}
+                    isLoading={isLoadingIssue}
+                />
             </Modal>
 
             {issue.status === "cancelled" && (

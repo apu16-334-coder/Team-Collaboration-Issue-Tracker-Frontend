@@ -39,7 +39,7 @@ function ProjectIssuesSection({ project }) {
 
     async function handleCreate(data) {
         const updatedData = { ...data, project: project.id }
-        if(updatedData.assignedTo === '') delete updatedData.assignedTo;
+        if (updatedData.assignedTo === '') delete updatedData.assignedTo;
 
         setCreateError(null);
         const response = await mutate('post', '/issues', updatedData);
@@ -56,11 +56,19 @@ function ProjectIssuesSection({ project }) {
             {/* ── Header Row with New Issue Button ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <h2 style={{ marginBottom: 0 }}>Issue List</h2>
-                {can.createIssue(user) && <button onClick={handleCreate}>+New Issue</button>}
+                {can.createIssue(user) && <button onClick={() => setIscreateOpen(true)}>+New Issue</button>}
             </div>
 
-            <Modal isOpen={isCreateOpen} onClose={handleClose} title='Create Issue' >
-                <IssueForm onSubmit={handleCreate} onCancel={handleClose} teamMembers={teamMembers} error={setCreateError} />
+            <Modal
+                isOpen={isCreateOpen}
+                onClose={handleClose}
+                title='Create Issue' >
+                <IssueForm
+                    onSubmit={handleCreate}
+                    onCancel={handleClose}
+                    teamMembers={teamMembers}
+                    error={createError}
+                    isLoading={isCreateLoading} />
             </Modal>
 
             <IssueFilter
