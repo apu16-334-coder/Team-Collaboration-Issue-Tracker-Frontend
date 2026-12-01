@@ -17,7 +17,6 @@ function ProjectDetailPage() {
     const [statusDraft, setStatusDraft] = useState("");
     const [statusError, setStatusError] = useState(null);
 
-
     const { user } = useContext(AuthContext);
     const { projectId } = useParams();
     const navigate = useNavigate();
@@ -37,8 +36,6 @@ function ProjectDetailPage() {
 
     const project = response?.data ?? null;
     if (!project) return null;
-
-    
 
     async function handleStatusUpdate() {
         setStatusError(null);
