@@ -1,23 +1,12 @@
 // src/features/issues/IssueForm.jsx
 
 import { useState } from "react";
-import useApi from "../../shared/hooks/useApi";
-import Spinner from "../../shared/ui/Spinner";
 
 function ProjectForm({ project = null, onSubmit, onCancel, error = null, isLoading }) {
-    const isEditing = !!project;
-
-    const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true`, { skip: isEditing });
-
-    if (isTeamLoading) return <Spinner />;
-
-    const teams = response?.data ?? [];
-
     const projectObj = {
         title: project?.title ?? "",
         description: project?.description ?? "",
-        team: project.team?.id ?? "",
-        dueDate: project.dueDate?.slice(0, 10) ?? "",
+        dueDate: project?.dueDate?.slice(0, 10) ?? "",
     }
 
     const [draft, setDraft] = useState(projectObj);
@@ -31,6 +20,8 @@ function ProjectForm({ project = null, onSubmit, onCancel, error = null, isLoadi
         event.preventDefault();
         onSubmit(draft);
     }
+
+    const isEditing = !!project;
 
     let buttonName = isEditing ? "Save" : "Create Porject"
 
@@ -56,27 +47,17 @@ function ProjectForm({ project = null, onSubmit, onCancel, error = null, isLoadi
                 <textarea name="description" rows={4} value={draft.description} onChange={handleChange} />
             </div>
 
-            {/* ── Block 2: Metadata Row ── */}
-            {!isEditing && <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-
-                <div style={{ ...fieldGroup, flex: "1 1 150px" }}>
-                    <label style={labelStyle}>Select Team</label>
-                    <select
-                        value={teamDraft}
-                        onChange={handleChange}
-                    >
-                        <option value="">No Team (Unassigned)</option>
-                        {teams.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-                    </select>
-                </div>
-
-                <div style={{ ...fieldGroup, flex: "1 1 150px" }}>
+            {!isEditing && <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                     <label style={labelStyle}>Due date</label>
-                    <input type="date" name="dueDate" value={draft.dueDate} onChange={handleChange} />
+                    <input
+                        type="date"
+                        name="dueDate"
+                        value={draft.dueDate}
+                        onChange={handleChange}
+                    />
                 </div>
-
-            </div>
-            }
+            </div>}
 
             {error && <p style={{ color: "red", margin: 0 }}>{error.message}</p>}
 
