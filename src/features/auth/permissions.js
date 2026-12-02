@@ -72,12 +72,6 @@ export const can = {
 // Lists: which options a form may offer
 // ---------------------------------------------------------------------------
 
-// Fields the project edit form may show. Status and team are in the list, so
-// the form checks `fields.includes('team')` rather than the role.
-export function editableProjectFields(user) {
-    return ['title', 'description', 'status'];
-}
-
 // Fields the issue edit form may show. Role-based only (no issue argument),
 // so it knows nothing about the user's relationship to the issue: only call it
 // when can.editIssue(user) is true.

@@ -5,8 +5,9 @@ import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import Modal from "../../shared/ui/Modal";
 import useApi from "../../shared/hooks/useApi";
+import Spinner from "../../shared/ui/Spinner";
 
-function AdminProjectActions({ project, refetch }) {
+function AdminProjectAction({ project, refetch }) {
     const { mutate, isLoading } = useMutation();
 
     // Cancel States
@@ -24,7 +25,9 @@ function AdminProjectActions({ project, refetch }) {
     const [teamDraft, setTeamDraft] = useState(project.team?.id ?? "");
     const [teamError, setTeamError] = useState(null);
 
-    const { response } = useApi(`/teams?isActive=true`);
+
+
+    const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true`, { skip: !isTeamOpen });
     const teams = response?.data ?? [];
 
     async function handleUpdateTeam() {
@@ -141,27 +144,29 @@ function AdminProjectActions({ project, refetch }) {
                     onClose={() => setIsTeamOpen(false)}
                     title="Change Project Team"
                 >
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                            <label style={{ fontWeight: "500" }}>Select Team</label>
-                            <select
-                                value={teamDraft}
-                                onChange={(e) => setTeamDraft(e.target.value)}
-                            >
-                                <option value="">No Team (Unassigned)</option>
-                                {teams.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-                            </select>
-                        </div>
+                    {isTeamLoading ? <Spinner /> :
+                        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                                <label style={{ fontWeight: "500" }}>Select Team</label>
+                                <select
+                                    value={teamDraft}
+                                    onChange={(e) => setTeamDraft(e.target.value)}
+                                >
+                                    <option value="">No Team (Unassigned)</option>
+                                    {teams.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+                                </select>
+                            </div>
 
-                        {teamError && <p style={{ color: "red", margin: 0 }}>{teamError.message}</p>}
+                            {teamError && <p style={{ color: "red", margin: 0 }}>{teamError.message}</p>}
 
-                        <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-                            <button type="button" onClick={() => setIsTeamOpen(false)}>Cancel</button>
-                            <button type="button" onClick={handleUpdateTeam} disabled={isLoading || teamDraft === project.team?.id}>
-                                {isLoading ? "Saving..." : "Save Team"}
-                            </button>
+                            <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+                                <button type="button" onClick={() => setIsTeamOpen(false)}>Cancel</button>
+                                <button type="button" onClick={handleUpdateTeam} disabled={isLoading || teamDraft === (project.team?.id ?? '')}>
+                                    {isLoading ? "Saving..." : "Save Team"}
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    }
                 </Modal>
 
             </div>
@@ -170,4 +175,4 @@ function AdminProjectActions({ project, refetch }) {
     )
 }
 
-export default AdminProjectActions;
+export default AdminProjectAction;

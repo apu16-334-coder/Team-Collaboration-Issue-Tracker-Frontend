@@ -8,20 +8,23 @@ import { can, isAdmin } from "../auth/permissions";
 import { useContext, useState } from "react";
 import { AuthContext } from "../auth/AuthContext";
 import useMutation from "../../shared/hooks/useMutation";
-import ConfirmDialog from "../../shared/ui/ConfirmDialog";
-import AdminProjectActions from "./AdminProjectAction";
+import AdminProjectAction from "./AdminProjectAction";
+import Modal from "../../shared/ui/Modal";
+import ProjectForm from "./ProjectForm";
 
 const allowedProjectStatuses = ['planning', 'active', 'on_hold', 'completed'];
 
 function ProjectDetailPage() {
     const [statusDraft, setStatusDraft] = useState("");
     const [statusError, setStatusError] = useState(null);
+    const [editError, setEditError] = useState(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     const { user } = useContext(AuthContext);
     const { projectId } = useParams();
     const navigate = useNavigate();
 
-    const { mutate, isLoading: isLoadingProject } = useMutation();
+    const { mutate, isLoading: isLoadingMutate } = useMutation();
 
     const { response, isLoading, error, refetch } = useApi(`/projects/${projectId}`);
 
@@ -45,10 +48,42 @@ function ProjectDetailPage() {
         else setStatusError(response.error);
     }
 
+    async function handleEdit(data) {
+        if(data.team === "") delete data.team;
+        setEditError(null);
+
+        const response = await mutate('patch', `/projects/${projectId}`, data);
+        if (response.ok) { setIsEditOpen(false); refetch();}
+        else setEditError(response.error);
+    }
+
+    const handleClose = isLoadingMutate ? () => { } : () => setIsEditOpen(false);
+
     return (
         <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
+                <h1 style={{ margin: 0 }}>{project.title}</h1>
 
-            <h1>{project.title}</h1>
+                {/* Edit: relationship rule — lead */}
+                {can.editProject(user) && (
+                    <button onClick={() => setIsEditOpen(true)}>Edit</button>
+                )}
+            </div>
+
+            <Modal
+                isOpen={isEditOpen}
+                onClose={handleClose}
+                title='Edit Project'>
+
+                <ProjectForm
+                    project={project}
+                    onSubmit={handleEdit}
+                    onCancel={handleClose}
+                    error={editError}
+                    isLoading={isLoadingMutate}
+                />
+            </Modal>
+
 
             <div style={{ display: "flex", gap: "16px", color: "#666", marginBottom: "8px" }}>
                 <span>{project.status.replace("_", " ")}</span>
@@ -61,7 +96,7 @@ function ProjectDetailPage() {
             </div>
 
             {/* Status change: separate gate from Edit */}
-            {can.editProject(user) && project.status !== "cancelled" && project.status !== "archived" && (
+            {can.editProject(user) && (
                 <>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", margin: "12px 0" }}>
                         <select
@@ -80,10 +115,10 @@ function ProjectDetailPage() {
                 </>
             )}
 
-            {isAdmin(user) && 
-                <AdminProjectActions project={project} refetch={refetch} />
+            {isAdmin(user) &&
+                <AdminProjectAction project={project} refetch={refetch} />
             }
-            
+
             {project.description && <p style={{ whiteSpace: "pre-wrap" }} >{project.description}</p>}
 
             <ProjectIssuesSection project={project} />
