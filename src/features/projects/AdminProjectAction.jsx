@@ -33,7 +33,7 @@ function AdminProjectAction({ project, refetch }) {
     async function handleUpdateTeam() {
         setTeamError(null);
 
-        const response = await mutate('patch', `/projects/${project.id}/`, { team: teamDraft || null });
+        const response = await mutate('patch', `/projects/${project.id}/change-team`, { team: teamDraft || null });
         if (response.ok) { setIsTeamOpen(false); refetch(); }
         else setTeamError(response.error);
     }
