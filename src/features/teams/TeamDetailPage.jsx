@@ -2,6 +2,8 @@ import { Link, NavLink, useParams, Outlet } from "react-router-dom"
 import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
+import { useState } from "react";
+import AddMemberModal from "../projects/AddMemberModal"
 
 const tabStyle = ({ isActive }) => ({
     marginRight: "16px",
@@ -10,6 +12,9 @@ const tabStyle = ({ isActive }) => ({
 
 function TeamDetailPage() {
     const { teamId } = useParams();
+
+    // Cancel States
+    const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
 
     const { response, isLoading, error, refetch } = useApi(`/teams/${teamId}`);
 
@@ -35,6 +40,24 @@ function TeamDetailPage() {
             {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
             <p>Lead: {team.teamLead?.name ?? "none"}</p>
 
+            {/* Edit Controls */}
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
+                {team.isActive && (
+                    <>
+                        <button onClick={() => setIsAddMemberOpen(true)} >
+                            Add Members
+                        </button>
+                        <button >
+                            Remove Members
+                        </button>
+                        <button >
+                            Deactivate
+                        </button>
+                    </>
+                )}
+            </div>
+
+            <AddMemberModal isOpen={isAddMemberOpen} team={team} />
 
             <nav style={{ margin: "16px 0", paddingBottom: "8px", borderBottom: "1px solid #ddd" }}>
                 {/* "." = this route's own path; `end` keeps it from staying active on /projects */}

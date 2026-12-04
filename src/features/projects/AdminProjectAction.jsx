@@ -25,8 +25,6 @@ function AdminProjectAction({ project, refetch }) {
     const [teamDraft, setTeamDraft] = useState(project.team?.id ?? "");
     const [teamError, setTeamError] = useState(null);
 
-
-
     const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true`, { skip: !isTeamOpen });
     const teams = response?.data ?? [];
 
@@ -43,7 +41,7 @@ function AdminProjectAction({ project, refetch }) {
 
         const response = await mutate('delete', `/projects/${project.id}?force=true`);
         if (response.ok) { setIsCancelOpen(false); refetch(); }
-        else setStatusError(response.error);
+        else setCancelError(response.error);
     }
 
     async function handleActive() {
