@@ -13,9 +13,9 @@ function useApi(url, { skip = false, flagForResponse = false, ...config } = {}) 
     const refetch = useCallback(() => setReloadIndex(i => i + 1), []);
 
     useEffect(() => {
-        if (skip) return;
-
         if(flagForResponse) setResponse(null);
+        
+        if (skip) return;
 
         const controller = new AbortController();
 

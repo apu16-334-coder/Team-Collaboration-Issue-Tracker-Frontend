@@ -57,7 +57,12 @@ function TeamDetailPage() {
                 )}
             </div>
 
-            <AddMemberModal isOpen={isAddMemberOpen} onClose={() =>setIsAddMemberOpen(false)} team={team} />
+            <AddMemberModal
+                isOpen={isAddMemberOpen}
+                onClose={() => setIsAddMemberOpen(false)}
+                team={team}
+                onAdded={refetch}
+            />
 
             <nav style={{ margin: "16px 0", paddingBottom: "8px", borderBottom: "1px solid #ddd" }}>
                 {/* "." = this route's own path; `end` keeps it from staying active on /projects */}

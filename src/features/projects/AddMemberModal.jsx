@@ -9,21 +9,16 @@ import useMutation from "../../shared/hooks/useMutation";
 //   <AddMemberModal isOpen={isAddOpen} team={team}
 //       onClose={() => setIsAddOpen(false)} onAdded={refetch} />
 
-function AddMemberModal({ isOpen, onClose, team }) {
+function AddMemberModal({ isOpen, onClose, team, onAdded }) {
     const [draft, setDraft] = useState("");
     const [selected, setSelected] = useState({});
+    const [addError, setAddError] = useState(null);
 
-    // Fresh modal every open: no stale search or selection from last time.
-    useEffect(() => {
-        if (isOpen) {
-            setDraft("");
-            setSelected({});
-        }
-    }, [isOpen]);
+    const { mutate, isLoading: isAdding } = useMutation();
 
     const query = useDebounce(draft.trim());
 
-    const { response, isLoading, error, refetch, setResponse } = useApi("/users", {
+    const { response, isLoading, error, refetch } = useApi("/users", {
         params: { search: query, role: "member", isActive: true, limit: 20 },
         skip: !isOpen || !query,
         flagForResponse: true,
@@ -33,10 +28,8 @@ function AddMemberModal({ isOpen, onClose, team }) {
     const selectedUserIds = Object.values(selected).map(m => m.id);
 
     const tempUsers = (response?.data ?? []).filter((u) => !teamMembersIds.includes(u.id));
-    const users = query === ''
-        ? []
-        : tempUsers.filter((u) => !selectedUserIds.includes(u.id));
-
+    
+    const users = tempUsers.filter((u) => !selectedUserIds.includes(u.id));
 
     const selectedCount = Object.keys(selected).length;
 
@@ -53,7 +46,26 @@ function AddMemberModal({ isOpen, onClose, team }) {
         setDraft(event.target.value);
     }
 
-    const handleClose = onClose;
+    async function handleAdd() {
+        setAddError(null);
+        const result = await mutate("post", `/teams/${team.id}/members`, {
+            members: Object.keys(selected),
+        });
+        if (result.ok) {
+            onClose();
+            onAdded(); // parent refetches the team
+        } else {
+            // May be the backend's aggregated 400 (nonexistent / inactive / wrong role)
+            setAddError(result.error);
+        }
+    }
+
+    const handleClose = isAdding ? () => { } : () => {
+        onClose();
+        setDraft("");
+        setSelected({});
+        setAddError(null);
+    };
 
     const listStyle = {
         border: "1px solid #ddd",
@@ -132,6 +144,8 @@ function AddMemberModal({ isOpen, onClose, team }) {
                     ))}
                 </ul>
 
+                {addError && <p style={{ color: "red", margin: 0 }}>{addError.message}</p>}
+
                 <div
                     style={{
                         display: "flex",
@@ -143,13 +157,14 @@ function AddMemberModal({ isOpen, onClose, team }) {
                         {selectedCount} user{selectedCount === 1 ? "" : "s"} selected
                     </span>
                     <div style={{ display: "flex", gap: "8px" }}>
-                        <button >
+                        <button onClick={handleClose} disabled={isAdding}>
                             Cancel
                         </button>
                         <button
-
+                            onClick={handleAdd}
+                            disabled={selectedCount === 0 || isAdding}
                         >
-                            Add
+                            {isAdding ? "Adding..." : "Add"}
                         </button>
                     </div>
                 </div>
