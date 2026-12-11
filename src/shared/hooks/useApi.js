@@ -4,7 +4,7 @@ import axios from "axios";
 import axiosClient from "../../api/axiosClient";
 import getErrorMessageAndStatus from "../utils/getErrorMessageAndStatus";
 
-function useApi(url, { skip = false, ...config } = {}) {
+function useApi(url, { skip = false, flagForResponse = false, ...config } = {}) {
     const [response, setResponse] = useState(null);
     const [isLoading, setIsLoading] = useState(!skip);
     const [error, setError] = useState(null);
@@ -14,6 +14,8 @@ function useApi(url, { skip = false, ...config } = {}) {
 
     useEffect(() => {
         if (skip) return;
+
+        if(flagForResponse) setResponse(null);
 
         const controller = new AbortController();
 
