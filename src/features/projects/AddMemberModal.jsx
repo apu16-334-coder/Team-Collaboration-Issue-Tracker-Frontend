@@ -108,7 +108,7 @@ function AddMemberModal({ isOpen, onClose, team, onAdded }) {
                         </button>
                     </p>
                 )}
-                {query && !isLoading && !error && users.length === 0 && (
+                {query && !isLoading && !error && tempUsers.length === 0 && (
                     <p style={hintStyle}>No members found.</p>
                 )}
 

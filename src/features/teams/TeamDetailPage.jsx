@@ -48,9 +48,6 @@ function TeamDetailPage() {
                             Add Members
                         </button>
                         <button >
-                            Remove Members
-                        </button>
-                        <button >
                             Deactivate
                         </button>
                     </>
@@ -75,7 +72,7 @@ function TeamDetailPage() {
             </nav>
 
             {/* Children read `team` with useOutletContext() and never refetch it */}
-            <Outlet context={{ team }} />
+            <Outlet context={{ team, refetch }} />
         </>
     )
 }
