@@ -2,8 +2,10 @@ import { Link, NavLink, useParams, Outlet } from "react-router-dom"
 import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
-import { useState } from "react";
+import { useState, useContext } from "react";
 import AddMemberModal from "../projects/AddMemberModal"
+import { AuthContext } from "../auth/AuthContext";
+import { isAdmin } from "../auth/permissions";
 
 const tabStyle = ({ isActive }) => ({
     marginRight: "16px",
@@ -11,6 +13,7 @@ const tabStyle = ({ isActive }) => ({
 });
 
 function TeamDetailPage() {
+    const { user } = useContext(AuthContext);
     const { teamId } = useParams();
 
     // Cancel States
@@ -41,18 +44,20 @@ function TeamDetailPage() {
             <p>Lead: {team.teamLead?.name ?? "none"}</p>
 
             {/* Edit Controls */}
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
-                {team.isActive && (
-                    <>
-                        <button onClick={() => setIsAddMemberOpen(true)} >
-                            Add Members
-                        </button>
-                        <button >
-                            Deactivate
-                        </button>
-                    </>
-                )}
-            </div>
+            {isAdmin(user) &&
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
+                    {team.isActive && (
+                        <>
+                            <button onClick={() => setIsAddMemberOpen(true)} >
+                                Add Members
+                            </button>
+                            <button >
+                                Deactivate
+                            </button>
+                        </>
+                    )}
+                </div>
+            }
 
             <AddMemberModal
                 isOpen={isAddMemberOpen}

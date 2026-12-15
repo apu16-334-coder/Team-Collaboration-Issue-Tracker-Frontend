@@ -1,10 +1,13 @@
 import { useOutletContext } from "react-router-dom";
 import EmptyState from "../../shared/ui/EmptyState";
 import useMutation from "../../shared/hooks/useMutation";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
+import { AuthContext } from "../auth/AuthContext";
+import { isAdmin } from "../auth/permissions";
 
 function TeamMembersTab() {
+    const { user } = useContext(AuthContext);
     const { mutate, isLoading } = useMutation();
     const [targetMember, setTargetMember] = useState(null);
     const [isRemoveMemberOpen, setIsRemoveMemberOpen] = useState(null);
@@ -32,28 +35,34 @@ function TeamMembersTab() {
         <>
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {members.map((member) => (
-                    <li
-                        key={member.id}
-                        style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            padding: "8px 0",
-                            borderBottom: "1px solid #ddd"
-                        }}
-                    >
-                        <div>
-                            <strong>{member.name}</strong> <span style={{ color: "#666" }}>{member.email}</span>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => handleRemove(member)}
-                            style={{ color: "red", background: "none", border: "none", cursor: "pointer" }}
+                    isAdmin(user) ? (
+                        <li
+                            key={member.id}
+                            style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                padding: "8px 0",
+                                borderBottom: "1px solid #ddd"
+                            }}
                         >
-                            Remove
-                        </button>
-                    </li>
+                            <div>
+                                <strong>{member.name}</strong> <span style={{ color: "#666" }}>{member.email}</span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => handleRemove(member)}
+                                style={{ color: "red", background: "none", border: "none", cursor: "pointer" }}
+                            >
+                                Remove
+                            </button>
+                        </li>
+                    ) : (
+                        <li key={member.id} style={{ padding: "8px 0", borderBottom: "1px solid #ddd" }}>
+                            <strong>{member.name}</strong> <span style={{ color: "#666" }}>{member.email}</span>
+                        </li>
+                    )
                 ))}
             </ul>
 
