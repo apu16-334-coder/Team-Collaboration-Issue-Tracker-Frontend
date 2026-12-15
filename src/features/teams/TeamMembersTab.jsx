@@ -4,7 +4,7 @@ import useMutation from "../../shared/hooks/useMutation";
 import { useContext, useState } from "react";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import { AuthContext } from "../auth/AuthContext";
-import { isAdmin } from "../auth/permissions";
+import { can } from "../auth/permissions";  
 
 function TeamMembersTab() {
     const { user } = useContext(AuthContext);
@@ -35,7 +35,7 @@ function TeamMembersTab() {
         <>
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {members.map((member) => (
-                    isAdmin(user) ? (
+                    can.manageTeams(user) ? (
                         <li
                             key={member.id}
                             style={{

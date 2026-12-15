@@ -5,7 +5,9 @@ import ErrorState from '../../shared/ui/ErrorState';
 import { useState, useContext } from "react";
 import AddMemberModal from "../projects/AddMemberModal"
 import { AuthContext } from "../auth/AuthContext";
-import { isAdmin } from "../auth/permissions";
+import { can } from "../auth/permissions";
+import useMutation from "../../shared/hooks/useMutation";
+import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 
 const tabStyle = ({ isActive }) => ({
     marginRight: "16px",
@@ -16,8 +18,13 @@ function TeamDetailPage() {
     const { user } = useContext(AuthContext);
     const { teamId } = useParams();
 
+    const {mutate, isLoading: isMutateLoading} = useMutation();
+
     // Cancel States
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+    const [isDeactivateTeamOpen, setIsDeactivateTeamOpen] = useState(false);
+    const [deactivateError, setDeactivateError] = useState(null);
+    const [reactivateError, setReactivateError] = useState(null);
 
     const { response, isLoading, error, refetch } = useApi(`/teams/${teamId}`);
 
@@ -32,6 +39,24 @@ function TeamDetailPage() {
     const team = response?.data ?? null;
     if (!team) return null;
 
+    async function confirmDeactivate() {
+        setDeactivateError(null);
+
+        const result = await mutate('delete', `/teams/${teamId}`);
+        if (result.ok) { setIsDeactivateTeamOpen(false); refetch(); }
+        else setDeactivateError(result.error);
+    }
+
+    async function handleReactivateTeam() {
+        setReactivateError(null);
+
+        const result = await mutate('patch', `/teams/${teamId}/reactivate`);
+        if (result.ok) { refetch(); }
+        else setReactivateError(result.error);
+    }
+
+
+
     return (
         <>
             <h1>
@@ -40,19 +65,26 @@ function TeamDetailPage() {
                     <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal" }}>(inactive)</span>
                 )}
             </h1>
+
             {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
             <p>Lead: {team.teamLead?.name ?? "none"}</p>
 
             {/* Edit Controls */}
-            {isAdmin(user) &&
+            {can.manageTeams(user) &&
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
-                    {team.isActive && (
+                    {team.isActive ? (
                         <>
                             <button onClick={() => setIsAddMemberOpen(true)} >
                                 Add Members
                             </button>
-                            <button >
+                            <button onClick={() => setIsDeactivateTeamOpen(true)} >
                                 Deactivate
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button onClick={handleReactivateTeam} >
+                                Re-Activate
                             </button>
                         </>
                     )}
@@ -64,6 +96,17 @@ function TeamDetailPage() {
                 onClose={() => setIsAddMemberOpen(false)}
                 team={team}
                 onAdded={refetch}
+            />
+
+            <ConfirmDialog
+                isOpen={isDeactivateTeamOpen}
+                title='Decativate team?'
+                message={<> <strong>{team?.title}</strong> will be deactivated and it's all completed projects will be archived.</>}
+                confirmLabel='Confirm'
+                onConfirm={confirmDeactivate}
+                onCancel={() =>setIsDeactivateTeamOpen(false)}
+                isLoading={isMutateLoading}
+                error={deactivateError}
             />
 
             <nav style={{ margin: "16px 0", paddingBottom: "8px", borderBottom: "1px solid #ddd" }}>

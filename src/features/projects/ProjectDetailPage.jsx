@@ -40,8 +40,6 @@ function ProjectDetailPage() {
     const project = response?.data ?? null;
     if (!project) return null;
 
-    console.log(project)
-
     async function handleStatusUpdate() {
         setStatusError(null);
 
