@@ -87,7 +87,7 @@ function AdminProjectAction({ project, refetch }) {
                             Update Due Date
                         </button>
                         <button onClick={() => setIsCancelOpen(true)}>
-                            Cancel Project
+                            {isCompleting ? 'Archive Project' : 'Cancel Project' }
                         </button>
                     </>
                 )}
@@ -166,9 +166,7 @@ function AdminProjectAction({ project, refetch }) {
                         </div>
                     }
                 </Modal>
-
             </div>
-
         </>
     )
 }

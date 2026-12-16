@@ -17,6 +17,10 @@ import { AuthContext } from "../auth/AuthContext";
 const filterKeys = ["search", "status", "priority", "type", "assignedTo"]
 
 function ProjectIssuesSection({ project }) {
+    // getting project team
+    const { response: responseTeam } = useApi(`/teams/${project.team.id}`, {skip: !project})
+    const teamMembers = responseTeam?.data?.members ?? []; // getting team members
+
     const { user } = useContext(AuthContext);
 
     const [isCreateOpen, setIscreateOpen] = useState(false);
@@ -26,13 +30,8 @@ function ProjectIssuesSection({ project }) {
 
     const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys });
 
+    // getting issues
     const { response, isLoading, error, refetch } = useApi(`/projects/${project.id}/issues`, { skip: !project, params });
-
-    let teamMembers = []
-    if (project.team) {
-        const { response } = useApi(`/teams/${project.team.id}`)
-        teamMembers = response?.data?.members ?? [];
-    }
 
     const issues = response?.data ?? [];
     const total = response?.total ?? 0;

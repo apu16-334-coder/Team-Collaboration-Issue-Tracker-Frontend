@@ -2,8 +2,9 @@ import { useState } from "react";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import Modal from "../../shared/ui/Modal";
+import useApi from "../../shared/hooks/useApi";
 
-function LeadIssueAction({ issue, refetch, teamMembers }) {
+function LeadIssueAction({ issue, refetch }) {
     const { mutate, isLoading } = useMutation();
 
     // Cancel States
@@ -22,6 +23,12 @@ function LeadIssueAction({ issue, refetch, teamMembers }) {
     const [isIssueAssigneeOpen, setIsIssueAssigneeOpen] = useState(false);
     const [assigneeDraft, setAssigneeDraft] = useState(issue?.assignedTo?.id ?? "");
     const [assigneeError, setAssigneeError] = useState(null);
+
+    const { response } = useApi(`/projects/${issue?.project?.id}`, { skip: !issue });
+
+    const { response: responseTeam } = useApi(`/teams/${response?.data.team.id}`, { skip: !response });
+
+    const teamMembers = responseTeam?.data?.members ?? [];
 
     async function handleReopen() {
         const response = await mutate('patch', `/issues/${issue.id}/re-open`);

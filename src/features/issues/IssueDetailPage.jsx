@@ -38,12 +38,6 @@ function IssueDetailPage() {
 
     const { response, isLoading, error, refetch } = useApi(`/issues/${issueId}`);
 
-    const { response: responseProject } = useApi(`/projects/${response?.data.project.id}`, { skip: !response });
-
-    const { response: responseTeam } = useApi(`/teams/${responseProject?.data.team.id}`, { skip: !responseProject });
-
-    const teamMembers = responseTeam?.data?.members ?? [];
-
     if (isLoading) return <Spinner label="Loading issue..." />;
 
     // The page decides nothing about access: the backend answers 403/404 and we display it.
@@ -60,7 +54,6 @@ function IssueDetailPage() {
     // `project` may be a plain id or a populated object; tolerate both.
     const projectId = issue.project?.id ?? issue.project ?? null;
     const projectTitle = issue.project?.title ?? "Back to project";
-
 
 
     async function handleStatusUpdate() {
@@ -150,7 +143,7 @@ function IssueDetailPage() {
             )}
 
             {isLead(user) &&
-                <LeadIssueAction issue={issue} refetch={refetch} teamMembers={teamMembers} />
+                <LeadIssueAction issue={issue} refetch={refetch} />
             }
 
             {issue.description && <p style={{ whiteSpace: "pre-wrap" }}>{issue.description}</p>}

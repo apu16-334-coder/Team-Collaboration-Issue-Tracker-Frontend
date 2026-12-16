@@ -8,6 +8,8 @@ import { AuthContext } from "../auth/AuthContext";
 import { can } from "../auth/permissions";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
+import Modal from "../../shared/ui/Modal";
+import TeamForm from "./TeamForm";
 
 const tabStyle = ({ isActive }) => ({
     marginRight: "16px",
@@ -18,12 +20,20 @@ function TeamDetailPage() {
     const { user } = useContext(AuthContext);
     const { teamId } = useParams();
 
-    const {mutate, isLoading: isMutateLoading} = useMutation();
+    const { mutate, isLoading: isMutateLoading } = useMutation();
 
-    // Cancel States
+    // Add Member States
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+
+    // Deactivate States
     const [isDeactivateTeamOpen, setIsDeactivateTeamOpen] = useState(false);
     const [deactivateError, setDeactivateError] = useState(null);
+
+    // Edit States
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [editError, setEditError] = useState(false);
+
+    // Reactivate States
     const [reactivateError, setReactivateError] = useState(null);
 
     const { response, isLoading, error, refetch } = useApi(`/teams/${teamId}`);
@@ -47,6 +57,13 @@ function TeamDetailPage() {
         else setDeactivateError(result.error);
     }
 
+    async function handleTeamEdit(data) {
+        setEditError(null);
+
+        const result = await mutate('patch', `/teams/${teamId}`, data);
+        if (result.ok) { setIsEditOpen(false); refetch(); }
+        else setEditError(result.error);
+    }
     async function handleReactivateTeam() {
         setReactivateError(null);
 
@@ -55,21 +72,28 @@ function TeamDetailPage() {
         else setReactivateError(result.error);
     }
 
-
+    const hadleEditClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
 
     return (
         <>
-            <h1>
-                {team.title}
-                {!team.isActive && (
-                    <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal" }}>(inactive)</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
+                <h1>
+                    {team.title}
+                    {!team.isActive && (
+                        <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal" }}>(inactive)</span>
+                    )}
+                </h1>
+
+                {/* Edit: relationship rule — lead */}
+                {can.manageTeams(user) && (
+                    <button onClick={() => setIsEditOpen(true)}>Edit</button>
                 )}
-            </h1>
-
-            {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
+            </div>
             <p>Lead: {team.teamLead?.name ?? "none"}</p>
+            {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
 
-            {/* Edit Controls */}
+
+            {/* Buttons Edit Controls */}
             {can.manageTeams(user) &&
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
                     {team.isActive ? (
@@ -88,26 +112,10 @@ function TeamDetailPage() {
                             </button>
                         </>
                     )}
+
+                    {reactivateError && <p style={{ color: "red", margin: 0 }}>{reactivateError.message}</p>}
                 </div>
             }
-
-            <AddMemberModal
-                isOpen={isAddMemberOpen}
-                onClose={() => setIsAddMemberOpen(false)}
-                team={team}
-                onAdded={refetch}
-            />
-
-            <ConfirmDialog
-                isOpen={isDeactivateTeamOpen}
-                title='Decativate team?'
-                message={<> <strong>{team?.title}</strong> will be deactivated and it's all completed projects will be archived.</>}
-                confirmLabel='Confirm'
-                onConfirm={confirmDeactivate}
-                onCancel={() =>setIsDeactivateTeamOpen(false)}
-                isLoading={isMutateLoading}
-                error={deactivateError}
-            />
 
             <nav style={{ margin: "16px 0", paddingBottom: "8px", borderBottom: "1px solid #ddd" }}>
                 {/* "." = this route's own path; `end` keeps it from staying active on /projects */}
@@ -121,6 +129,42 @@ function TeamDetailPage() {
 
             {/* Children read `team` with useOutletContext() and never refetch it */}
             <Outlet context={{ team, refetch }} />
+
+            {/* Add member modal */}
+            <AddMemberModal
+                isOpen={isAddMemberOpen}
+                onClose={() => setIsAddMemberOpen(false)}
+                team={team}
+                onAdded={refetch}
+            />
+
+            {/* Deactivate team modal */}
+            <ConfirmDialog
+                isOpen={isDeactivateTeamOpen}
+                title='Decativate team?'
+                message={<> <strong>{team?.title}</strong> will be deactivated and it's all completed projects will be archived and running projects will take on-hold</>}
+                confirmLabel='Confirm'
+                onConfirm={confirmDeactivate}
+                onCancel={() => setIsDeactivateTeamOpen(false)}
+                isLoading={isMutateLoading}
+                error={deactivateError}
+            />
+
+            {/* Team Edit Modal */}
+            <Modal
+                isOpen={isEditOpen}
+                onClose={hadleEditClose}
+                title='Edit Team'
+            >
+                <TeamForm
+                    team={team}
+                    onSubmit={handleTeamEdit}
+                    onCancel={hadleEditClose}
+                    error={editError}
+                    isLoading={isMutateLoading}
+                />
+            </ Modal>
+
         </>
     )
 }
