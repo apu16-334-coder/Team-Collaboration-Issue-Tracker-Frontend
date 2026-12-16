@@ -4,10 +4,17 @@ import { AuthContext } from "../auth/AuthContext";
 import { isLead, isMember, editableIssueFields } from "../auth/permissions";
 import { ISSUE_PRIORITIES, ISSUE_TYPES } from "./issueOptions";
 
-function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null, isLoading }) {
+function IssueForm({ issue = null, onSubmit, onCancel, teamMembers = [], error = null, isLoading }) {
+
     const { user } = useContext(AuthContext);
 
-    const issueObj = {
+    const isEditing = !!issue;
+    const issueObj = isEditing ? {
+        title: issue?.title ?? "",
+        description: issue?.description ?? "",
+        priority: issue?.priority ?? "low",
+        type: issue?.type ?? "task",
+    } : {
         title: issue?.title ?? "",
         description: issue?.description ?? "",
         priority: issue?.priority ?? "low",
@@ -17,8 +24,6 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
     }
 
     const [draft, setDraft] = useState(issueObj);
-
-    const isEditing = !!issue;
 
     const fields = editableIssueFields(user);
     const canShow = (field) => fields.includes(field);
@@ -42,7 +47,7 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
 
     let buttonName = isEditing ? "Save" : "Create issue"
 
-    if(isLoading) {
+    if (isLoading) {
         buttonName = isEditing ? "Saving..." : "Creating..."
     }
 
@@ -92,7 +97,7 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
                     </div>
                 )}
 
-                {canShow("dueDate") && (
+                {!isEditing && canShow("dueDate") && (
                     <div style={{ ...fieldGroup, flex: "1 1 150px" }}>
                         <label style={labelStyle}>Due date</label>
                         <input type="date" name="dueDate" value={draft.dueDate} onChange={handleChange} />
@@ -101,7 +106,7 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
             </div>
 
             {/* ── Block 3: Assignment ── */}
-            {canShow("assignedTo") && isLead(user) && (
+            {!isEditing && isLead(user) && (
                 <div style={fieldGroup}>
                     <label style={labelStyle}>Assign to</label>
                     {/* TODO: replace with your team-member picker */}
@@ -142,7 +147,7 @@ function IssueForm({ issue = null, onSubmit, onCancel, teamMembers, error = null
             <div style={{ display: "flex", gap: "8px", marginTop: "px" }}>
                 <button
                     disabled={isLoading ||
-                        (isEditing && JSON.stringify(issueObj)=== JSON.stringify(draft))
+                        (isEditing && JSON.stringify(issueObj) === JSON.stringify(draft))
                     }
                     type="submit">{buttonName}
                 </button>
