@@ -33,12 +33,6 @@ function TeamsPage() {
     const [isCreateOpen, setIscreateOpen] = useState(false);
     const [createError, setCreateError] = useState(null);
 
-    const { response: responseUsers } = useApi(`/users`, {
-        skip: !isCreateOpen,
-        params: { isActive: true, role: 'team_lead' }
-    });
-    const leads = responseUsers?.data ?? [];
-
     const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys: admin ? ADMIN_FILTER_KEYS : MY_FILTER_KEYS });
 
     const { response, isLoading, error, refetch } = useApi(admin ? '/teams' : '/teams/my', { params });
@@ -103,7 +97,6 @@ function TeamsPage() {
                 title='Creating Team'
             >
                 <TeamForm
-                    leads={leads}
                     onSubmit={handleCreate}
                     onCancel={handleClose}
                     error={createError}
