@@ -19,8 +19,9 @@ function TeamForm({ team = null, onSubmit, onCancel, error = null, isLoading }) 
 
     const { response } = useApi(`/users`, {
         skip: isEditing,
-        params: { isActive: true, role: 'teamLead' }
+        params: { isActive: true, role: 'team_lead' }
     });
+    console.log(response?.data);
     const leads = response?.data ?? [];
 
     let buttonName = isEditing ? "Save" : "Create Team"
@@ -60,8 +61,8 @@ function TeamForm({ team = null, onSubmit, onCancel, error = null, isLoading }) 
             {!isEditing && <div style={fieldGroup}>
                 <label style={labelStyle}>Choose Team Lead</label>
                 {/* TODO: replace with your team-member picker */}
-                <select name="teamLead" value={draft.teamLead} onChange={handleChange}>
-                    <option value="">No Team</option>
+                <select required name="teamLead" value={draft.teamLead} onChange={handleChange}>
+                    <option value="">No Lead</option>
                     {/* map team members here */}
                     {leads.map((lead) => (
                         <option key={lead.id} value={lead.id}>

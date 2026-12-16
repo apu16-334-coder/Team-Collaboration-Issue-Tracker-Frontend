@@ -64,6 +64,7 @@ function TeamDetailPage() {
         if (result.ok) { setIsEditOpen(false); refetch(); }
         else setEditError(result.error);
     }
+
     async function handleReactivateTeam() {
         setReactivateError(null);
 
@@ -76,8 +77,8 @@ function TeamDetailPage() {
 
     return (
         <>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
-                <h1>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px" }}>
+                <h1 style={{ marginBottom: '5px' }}>
                     {team.title}
                     {!team.isActive && (
                         <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal" }}>(inactive)</span>
@@ -89,9 +90,10 @@ function TeamDetailPage() {
                     <button onClick={() => setIsEditOpen(true)}>Edit</button>
                 )}
             </div>
-            <p>Lead: {team.teamLead?.name ?? "none"}</p>
-            {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
 
+            <div style={{ display: "flex", gap: "16px", color: "#666", marginBottom: "8px" }}>
+                <span>Lead: {team.teamLead?.name ?? "none"}</span>
+            </div>
 
             {/* Buttons Edit Controls */}
             {can.manageTeams(user) &&
@@ -116,6 +118,8 @@ function TeamDetailPage() {
                     {reactivateError && <p style={{ color: "red", margin: 0 }}>{reactivateError.message}</p>}
                 </div>
             }
+
+            {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
 
             <nav style={{ margin: "16px 0", paddingBottom: "8px", borderBottom: "1px solid #ddd" }}>
                 {/* "." = this route's own path; `end` keeps it from staying active on /projects */}

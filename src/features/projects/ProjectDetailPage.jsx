@@ -61,8 +61,8 @@ function ProjectDetailPage() {
 
     return (
         <>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
-                <h1 style={{ margin: 0 }}>{project.title}</h1>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px" }}>
+                <h1 style={{ marginBottom: '5px' }}>{project.title}</h1>
 
                 {/* Edit: relationship rule — lead */}
                 {can.editProject(user) && (
