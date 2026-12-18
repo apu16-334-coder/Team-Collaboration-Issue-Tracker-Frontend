@@ -18,7 +18,7 @@ const filterKeys = ["search", "status", "priority", "type", "assignedTo"]
 
 function ProjectIssuesSection({ project }) {
     // getting project team
-    const { response: responseTeam } = useApi(`/teams/${project.team.id}`, {skip: !project})
+    const { response: responseTeam } = useApi(`/teams/${project?.team?.id}`, {skip: !project?.team})
     const teamMembers = responseTeam?.data?.members ?? []; // getting team members
 
     const { user } = useContext(AuthContext);

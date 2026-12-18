@@ -1,4 +1,4 @@
-// src/features/issues/IssueForm.jsx
+// src/features/teams/TeamForm.jsx
 
 import { useState } from "react";
 import useApi from "../../shared/hooks/useApi";
@@ -19,9 +19,8 @@ function TeamForm({ team = null, onSubmit, onCancel, error = null, isLoading }) 
 
     const { response } = useApi(`/users`, {
         skip: isEditing,
-        params: { isActive: true, role: 'team_lead' }
+        params: { isActive: true, role: 'team_lead', limit: 100 }
     });
-    console.log(response?.data);
     const leads = response?.data ?? [];
 
     let buttonName = isEditing ? "Save" : "Create Team"

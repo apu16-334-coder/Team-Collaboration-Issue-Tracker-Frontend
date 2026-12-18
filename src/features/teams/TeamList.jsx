@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-// Temporary styles, deleted in Week 7. Copying them from ProjectList is cheaper than sharing them.
 const rowLinkStyle = { display: "block", padding: "12px 8px", textDecoration: "none", color: "inherit" };
 const metaStyle = { display: "flex", gap: "16px", marginTop: "4px", color: "#666", fontSize: "0.9rem" };
 

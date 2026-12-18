@@ -114,10 +114,10 @@ function TeamDetailPage() {
                             </button>
                         </>
                     )}
-
-                    {reactivateError && <p style={{ color: "red", margin: 0 }}>{reactivateError.message}</p>}
                 </div>
             }
+
+            {reactivateError && <p style={{ color: "red", margin: 0 }}>{reactivateError.message}</p>}
 
             {team.description && <p style={{ whiteSpace: "pre-wrap" }}>{team.description}</p>}
 

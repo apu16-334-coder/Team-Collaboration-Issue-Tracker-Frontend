@@ -25,7 +25,7 @@ function AdminProjectAction({ project, refetch }) {
     const [teamDraft, setTeamDraft] = useState(project.team?.id ?? "");
     const [teamError, setTeamError] = useState(null);
 
-    const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true`, { skip: !isTeamOpen });
+    const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true&limit=100`, { skip: !isTeamOpen });
     const teams = response?.data ?? [];
 
     async function handleUpdateTeam() {

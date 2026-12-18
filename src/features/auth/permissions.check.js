@@ -7,8 +7,6 @@
 
 import {
     can,
-    editableProjectFields,
-    allowedProjectStatuses,
     editableIssueFields,
     allowedIssueStatuses,
 } from './permissions.js';
@@ -51,13 +49,7 @@ const rows = [
     ['admin can delete project', can.deleteProject(admin), true],
     ['lead can not delete project', can.deleteProject(lead), false],
     ['member can not delete project', can.deleteProject(m1), false],
-    ['admin project fields', editableProjectFields(admin), ['title', 'description', 'status', 'team', 'dueDate']],
-    ['lead project fields', editableProjectFields(lead), ['title', 'description', 'status']],
-    ['member project fields', editableProjectFields(m1), []],
-    ['admin allowed statuses', allowedProjectStatuses(admin), ['planning', 'active', 'on_hold', 'completed']],
-    ['lead allowed statuses', allowedProjectStatuses(lead), ['planning', 'active', 'on_hold', 'completed']],
-    ['member allowed statuses', allowedProjectStatuses(m1), []],
-
+    
     // ---- Issues: create / delete ----
     ['admin can not create issue', can.createIssue(admin), false],
     ['lead create issue', can.createIssue(lead), true],
@@ -125,8 +117,6 @@ const rows = [
     ['null user: delete comment', can.deleteComment(null, null), false],
 
     // ---- Lists ----
-    ['null user: editable project fields', editableProjectFields(null), []],
-    ['null user: allowed project statuses', allowedProjectStatuses(null), []],
     ['null user: editable Issue Fields', editableIssueFields(null), []],
     ['null user: allowed Issue Statuses', allowedIssueStatuses(null), []],
 

@@ -24,10 +24,8 @@ function LeadIssueAction({ issue, refetch }) {
     const [assigneeDraft, setAssigneeDraft] = useState(issue?.assignedTo?.id ?? "");
     const [assigneeError, setAssigneeError] = useState(null);
 
-    const { response } = useApi(`/projects/${issue?.project?.id}`, { skip: !issue });
-
-    const { response: responseTeam } = useApi(`/teams/${response?.data.team.id}`, { skip: !response });
-
+    const { response } = useApi(`/projects/${issue?.project?.id}`, { skip: !isIssueAssigneeOpen });
+    const { response: responseTeam } = useApi(`/teams/${response?.data?.team?.id}`, { skip: !response?.data?.team });
     const teamMembers = responseTeam?.data?.members ?? [];
 
     async function handleReopen() {

@@ -1,13 +1,12 @@
-import { Link, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from "../../shared/ui/ErrorState";
 import CommentSection from "../comments/CommentSection";
 import { can, allowedIssueStatuses, isLead } from "../auth/permissions";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../auth/AuthContext";
 import useMutation from "../../shared/hooks/useMutation";
-import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import IssueForm from "./IssueForm";
 import Modal from "../../shared/ui/Modal";
 import formatDate from "../../shared/utils/formatDate";
@@ -25,6 +24,7 @@ function IssueDetailPage() {
     const { issueId } = useParams();
 
     const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     // Edit States
     const [isEditOpen, setIsEditOpen] = useState(false);

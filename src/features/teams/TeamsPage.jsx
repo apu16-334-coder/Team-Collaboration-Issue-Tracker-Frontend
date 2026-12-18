@@ -30,7 +30,7 @@ function TeamsPage() {
     const { mutate, isLoading: isMutateLoading } = useMutation();
 
     // Create States
-    const [isCreateOpen, setIscreateOpen] = useState(false);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [createError, setCreateError] = useState(null);
 
     const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys: admin ? ADMIN_FILTER_KEYS : MY_FILTER_KEYS });
@@ -40,7 +40,7 @@ function TeamsPage() {
     const teams = response?.data ?? [];
     const total = response?.total ?? 0;
 
-    const handleClose = isMutateLoading ? () => { } : () => setIscreateOpen(false);
+    const handleClose = isMutateLoading ? () => { } : () => setIsCreateOpen(false);
 
     async function handleCreate(data) {
         if(data.teamLead === "") delete data.teamLead;
@@ -48,7 +48,7 @@ function TeamsPage() {
         setCreateError(null);
         const response = await mutate('post', '/teams', data);
 
-        if (response.ok) { setIscreateOpen(false); refetch() }
+        if (response.ok) { setIsCreateOpen(false); refetch() }
         else setCreateError(response.error);
     }
 
@@ -57,7 +57,7 @@ function TeamsPage() {
             {/* ── Header Row with New Issue Button ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <h1>{admin ? "Teams" : "My teams"}</h1>
-                {can.manageTeams(user) && <button onClick={() => setIscreateOpen(true)}>+New Team</button>}
+                {can.manageTeams(user) && <button onClick={() => setIsCreateOpen(true)}>+New Team</button>}
             </div>
 
 
@@ -80,7 +80,7 @@ function TeamsPage() {
                 empty={
                     <EmptyState
                         title="No teams found"
-                        message={hasActiveQuery ? "No team matches this search or page." : NO_TEAMS_MESSAGE[user.role]}
+                        message={hasActiveQuery ? "No team matches this search or page." : NO_TEAMS_MESSAGE[user?.role]}
                         action={hasActiveQuery ? <button onClick={reset}>Reset</button> : null}
                     />
                 }

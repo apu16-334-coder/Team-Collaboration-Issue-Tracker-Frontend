@@ -1,4 +1,4 @@
-// src/features/issues/IssueForm.jsx
+// src/features/projects/ProjectForm.jsx
 
 import { useState } from "react";
 

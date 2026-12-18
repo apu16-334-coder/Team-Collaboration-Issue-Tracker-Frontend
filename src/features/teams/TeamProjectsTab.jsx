@@ -24,9 +24,9 @@ function TeamProjectsTab() {
 
     const { team } = useOutletContext();
 
-    const { response, isLoading, error, refetch } = useApi(`/teams/${team.id}/projects`, { skip: !team, params });
+    const { response, isLoading, error, refetch } = useApi(`/teams/${team.id}/projects`, { params });
 
-    const [isCreateOpen, setIscreateOpen] = useState(false);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [createError, setCreateError] = useState(null);
 
     async function handleCreate(data) {
@@ -35,11 +35,11 @@ function TeamProjectsTab() {
         setCreateError(null);
         const response = await mutate('post', '/projects', updatedData);
 
-        if (response.ok) { setIscreateOpen(false); refetch() }
+        if (response.ok) { setIsCreateOpen(false); refetch() }
         else setCreateError(response.error);
     }
 
-    const handleClose = isMutateLoading ? () => { } : () => setIscreateOpen(false);
+    const handleClose = isMutateLoading ? () => { } : () => setIsCreateOpen(false);
 
 
     const projects = response?.data ?? [];
@@ -58,7 +58,7 @@ function TeamProjectsTab() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <SortSelect params={params} options={PROJECT_SORT_OPTIONS} setSort={setSort} />
 
-                {can.createProject(user) && <button onClick={() => setIscreateOpen(true)}>+New Project</button>
+                {can.createProject(user) && <button onClick={() => setIsCreateOpen(true)}>+New Project</button>
                 }
             </div>
 
