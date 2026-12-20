@@ -4,6 +4,9 @@ import ListResults from '../../shared/ui/ListResults'
 import EmptyState from "../../shared/ui/EmptyState";
 import Pagination from "../../shared/ui/Pagination";
 import UserList from "./UserList";
+import UserFilters from './UserFilters';
+import SortSelect from '../../shared/ui/SortSelect';
+import { USER_SORT_OPTIONS } from './userOptions';
 
 const FILTER_KEYS = ["search", "isActive", "role"];
 
@@ -22,6 +25,15 @@ function UsersPage() {
                 <h1>Users</h1>
                 {/* {can.manageTeams(user) && <button onClick={() => setIsCreateOpen(true)}>+New Team</button>} */}
             </div>
+
+            <UserFilters
+                key={`${params.search ?? ""}|${params.isActive ?? ""}|${params.role ?? ""}`}
+                applied={params}
+                onApply={applyFilters}
+                onReset={reset}
+            />
+
+            <SortSelect params={params} options={USER_SORT_OPTIONS} setSort={setSort} />
 
             <ListResults
                 isLoading={isLoading}
