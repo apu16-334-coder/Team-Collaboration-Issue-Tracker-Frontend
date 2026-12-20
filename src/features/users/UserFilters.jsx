@@ -42,7 +42,7 @@ function UserFilters({ applied, onApply, onReset }) {
             <div style={{ marginBottom: "12px" }}>
                 {/* Status */}
                 <div style={filterRow}>
-                    <div style={{ minWidth: "60px" }}>Status:</div>
+                    <div style={{ minWidth: "60px" }}>Role:</div>
                     <CheckBoxGroup
                         name="role"
                         options={roles}

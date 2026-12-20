@@ -40,7 +40,7 @@ function useListQuery({ filterKeys = [], defaults = {} } = {}) {
     return {
         params,
         hasActiveQuery: searchParams.toString() !== "",
-        applyFilters: (filters) => update({ ...filters, page: 1 }),
+        applyFilters: (filters) => update({ ...filters, page: 1, sort: '-createdAt' }),
         setSort: (sort) => update({ sort, page: 1 }),
         setPage: (page) => update({ page }),
         reset: () => setSearchParams({}),

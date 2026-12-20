@@ -7,10 +7,20 @@ import UserList from "./UserList";
 import UserFilters from './UserFilters';
 import SortSelect from '../../shared/ui/SortSelect';
 import { USER_SORT_OPTIONS } from './userOptions';
+import Modal from '../../shared/ui/Modal';
+import UserForm from './UserForm';
+import useMutation from '../../shared/hooks/useMutation';
+import { useState } from 'react';
 
 const FILTER_KEYS = ["search", "isActive", "role"];
 
 function UsersPage() {
+    const { mutate, isLoading: isMutateLoading } = useMutation();
+
+    // Create States
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [createError, setCreateError] = useState(null);
+
     const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys: FILTER_KEYS });
 
     const { response, isLoading, error, refetch } = useApi('/users', { params });
@@ -18,12 +28,22 @@ function UsersPage() {
     const users = response?.data ?? [];
     const total = response?.total ?? 0;
 
+    const handleClose = isMutateLoading ? () => { } : () => setIsCreateOpen(false);
+
+    async function handleCreate(data) {
+        setCreateError(null);
+        const response = await mutate('post', '/users', data);
+
+        if (response.ok) { setIsCreateOpen(false); refetch() }
+        else setCreateError(response.error);
+    }
+
     return (
         <>
             {/* ── Header Row with New Issue Button ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <h1>Users</h1>
-                {/* {can.manageTeams(user) && <button onClick={() => setIsCreateOpen(true)}>+New Team</button>} */}
+                <button onClick={() => setIsCreateOpen(true)}>+New User</button>
             </div>
 
             <UserFilters
@@ -53,6 +73,20 @@ function UsersPage() {
                 <Pagination page={params?.page} total={total} limit={params?.limit} onPageChange={setPage} />
 
             </ListResults>
+
+            {/* Creating project modal */}
+            <Modal
+                isOpen={isCreateOpen}
+                onClose={handleClose}
+                title='Creating User'
+            >
+                <UserForm
+                    onSubmit={handleCreate}
+                    onCancel={handleClose}
+                    error={createError}
+                    isLoading={isMutateLoading}
+                />
+            </Modal>
         </>
     );
 }
