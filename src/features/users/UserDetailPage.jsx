@@ -2,6 +2,10 @@ import { Link, useParams } from "react-router-dom"
 import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
+import useMutation from "../../shared/hooks/useMutation";
+import { useState } from "react";
+import Modal from "../../shared/ui/Modal";
+import UserForm from "./UserForm";
 
 function Field({ label, value }) {
     return (
@@ -15,18 +19,33 @@ function Field({ label, value }) {
 function UserDetailPage() {
     const { userId } = useParams();
 
+    const { mutate, isLoading: isMutateLoading } = useMutation();
+
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [editError, setEditError] = useState(null);
+
     const { response, isLoading, error, refetch } = useApi(`/users/${userId}`);
 
-    if (isLoading) return <Spinner label="Loading team..." />
+    if (isLoading) return <Spinner label="Loading user..." />
     // // The page decides nothing about access: the backend answers 403/404 and we display it.
     // // Returning here also means the tabs never mount, so they never fire a second failing request.
     if (error) return <ErrorState
         error={error}
         onRetry={refetch}
-        action={<Link to='/teams'>Back To Teams</Link>}
+        action={<Link to='/teams'>Back To User</Link>}
     />
     const user = response?.data ?? null;
     if (!user) return null;
+
+    async function handleEdit(data) {
+        setEditError(null);
+
+        const result = await mutate('patch', `/users/${userId}`, data);
+        if (result.ok) { setIsEditOpen(false); refetch(); }
+        else setEditError(result.error);
+    }
+
+    const handleClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
 
     return (
         <div style={{ maxWidth: "720px", margin: "0 auto", padding: "24px" }}>
@@ -57,7 +76,7 @@ function UserDetailPage() {
             {/* ---------- Action buttons ---------- */}
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "24px" }}>
                 {user.isActive && <>
-                    <button type="button" >
+                    <button type="button" onClick={() => setIsEditOpen(true)} >
                         Edit Profile
                     </button>
                     <button type="button" >
@@ -84,6 +103,22 @@ function UserDetailPage() {
                 </button>}
 
             </div>
+
+            {/* User edit modal */}
+            <Modal
+                isOpen={isEditOpen}
+                onClose={handleClose}
+                title='Edit User'
+            >
+                <UserForm
+                    user={user}
+                    onSubmit={handleEdit}
+                    onCancel={handleClose}
+                    error={editError}
+                    isLoading={isMutateLoading}
+                />
+            </Modal>
+
         </div>
     );
 }
