@@ -1,0 +1,48 @@
+import useApi from '../../shared/hooks/useApi'
+import useListQuery from "../../shared/hooks/useListQuery";
+import ListResults from '../../shared/ui/ListResults'
+import EmptyState from "../../shared/ui/EmptyState";
+import Pagination from "../../shared/ui/Pagination";
+import UserList from "./UserList";
+
+const FILTER_KEYS = ["search", "isActive", "role"];
+
+function UsersPage() {
+    const { params, hasActiveQuery, applyFilters, setSort, setPage, reset } = useListQuery({ filterKeys: FILTER_KEYS });
+
+    const { response, isLoading, error, refetch } = useApi('/users', { params });
+
+    const users = response?.data ?? [];
+    const total = response?.total ?? 0;
+
+    return (
+        <>
+            {/* ── Header Row with New Issue Button ── */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+                <h1>Users</h1>
+                {/* {can.manageTeams(user) && <button onClick={() => setIsCreateOpen(true)}>+New Team</button>} */}
+            </div>
+
+            <ListResults
+                isLoading={isLoading}
+                error={error}
+                onRetry={refetch}
+                loadingLabel="Loading users..."
+                isEmpty={users.length === 0}
+                empty={
+                    <EmptyState
+                        title="No teams found"
+                        message={hasActiveQuery ? "No user matches this search or page." : "No teams exist yet."}
+                        action={hasActiveQuery ? <button onClick={reset}>Reset</button> : null}
+                    />
+                }
+            >
+                <UserList users={users} />
+                <Pagination page={params?.page} total={total} limit={params?.limit} onPageChange={setPage} />
+
+            </ListResults>
+        </>
+    );
+}
+
+export default UsersPage;
