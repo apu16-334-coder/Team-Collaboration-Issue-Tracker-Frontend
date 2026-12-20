@@ -14,6 +14,7 @@ import TeamProjectsTab from "./features/teams/TeamProjectsTab";
 import ProjectDetailPage from "./features/projects/ProjectDetailPage";
 import IssueDetailPage from "./features/issues/IssueDetailPage";
 import UsersPage from "./features/users/UsersPage";
+import UserDetailPage from "./features/users/UserDetailPage";
 
 function App() {
 
@@ -41,6 +42,7 @@ function App() {
                         <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/projects" element={<AllProjectsPage />} />
                             <Route path="/users" element={<UsersPage />} />
+                            <Route path="/users/:userId" element={<UserDetailPage />} />
                         </Route>
 
                     </Route>

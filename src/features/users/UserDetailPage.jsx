@@ -1,0 +1,91 @@
+import { Link, useParams } from "react-router-dom"
+import useApi from "../../shared/hooks/useApi";
+import Spinner from "../../shared/ui/Spinner";
+import ErrorState from '../../shared/ui/ErrorState';
+
+function Field({ label, value }) {
+    return (
+        <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #f0f0f0" }}>
+            <span style={{ color: "#666" }}>{label}</span>
+            <span>{value}</span>
+        </div>
+    );
+}
+
+function UserDetailPage() {
+    const { userId } = useParams();
+
+    const { response, isLoading, error, refetch } = useApi(`/users/${userId}`);
+
+    if (isLoading) return <Spinner label="Loading team..." />
+    // // The page decides nothing about access: the backend answers 403/404 and we display it.
+    // // Returning here also means the tabs never mount, so they never fire a second failing request.
+    if (error) return <ErrorState
+        error={error}
+        onRetry={refetch}
+        action={<Link to='/teams'>Back To Teams</Link>}
+    />
+    const user = response?.data ?? null;
+    if (!user) return null;
+
+    return (
+        <div style={{ maxWidth: "720px", margin: "0 auto", padding: "24px" }}>
+
+            {/* ---------- Header ---------- */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+                <h1 style={{ margin: 0 }}>{user.name}</h1>
+                <span
+                    style={{
+                        padding: "2px 10px",
+                        borderRadius: "999px",
+                        fontSize: "12px",
+                        background: user.status === "active" ? "#e6f4ea" : "#fce8e6",
+                        color: user.isActive ? "#1e7e34" : "#c5221f",
+                    }}
+                >
+                    {user.isActive ? "Active" : "Deactivated"}
+                </span>
+            </div>
+
+            {/* ---------- Profile summary card ---------- */}
+            <div style={{ border: "1px solid #ddd", borderRadius: "4px", padding: "16px", marginBottom: "16px" }}>
+                <Field label="Email" value={user.email} />
+                <Field label="Role" value={user.role} />
+                <Field label="Joined" value={user.createdAt.slice(0, 10)} />
+            </div>
+
+            {/* ---------- Action buttons ---------- */}
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "24px" }}>
+                {user.isActive && <>
+                    <button type="button" >
+                        Edit Profile
+                    </button>
+                    <button type="button" >
+                        Change Role
+                    </button>
+                    <button type="button" >
+                        Reset Password
+                    </button>
+
+                    <button
+                        type="button"
+                        style={{ color: "#c5221f" }}
+                    >
+                        Deactivate
+                    </button>
+                </>}
+
+                {!user.isActive && <button
+                    type="button"
+                    style={{ color: "#1e7e34" }}
+
+                >
+                    Re-activate
+                </button>}
+
+            </div>
+        </div>
+    );
+}
+
+export default UserDetailPage;

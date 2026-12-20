@@ -81,7 +81,7 @@ function TeamDetailPage() {
                 <h1 style={{ marginBottom: '5px' }}>
                     {team.title}
                     {!team.isActive && (
-                        <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal" }}>(inactive)</span>
+                        <span style={{ marginLeft: "8px", fontSize: "1rem", fontWeight: "normal", color: "#c5221f" }}>(inactive)</span>
                     )}
                 </h1>
 
@@ -103,13 +103,13 @@ function TeamDetailPage() {
                             <button onClick={() => setIsAddMemberOpen(true)} >
                                 Add Members
                             </button>
-                            <button onClick={() => setIsDeactivateTeamOpen(true)} >
+                            <button style={{ color: "#c5221f" }} onClick={() => setIsDeactivateTeamOpen(true)} >
                                 Deactivate
                             </button>
                         </>
                     ) : (
                         <>
-                            <button onClick={handleReactivateTeam} >
+                            <button style={{ color: "#1e7e34" }} onClick={handleReactivateTeam} >
                                 Re-Activate
                             </button>
                         </>
