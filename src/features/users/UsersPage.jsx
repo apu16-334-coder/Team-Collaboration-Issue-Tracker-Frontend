@@ -10,11 +10,13 @@ import { USER_SORT_OPTIONS } from './userOptions';
 import Modal from '../../shared/ui/Modal';
 import UserForm from './UserForm';
 import useMutation from '../../shared/hooks/useMutation';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { AuthContext } from '../auth/AuthContext';
 
 const FILTER_KEYS = ["search", "isActive", "role"];
 
 function UsersPage() {
+    const { user } = useContext(AuthContext);
     const { mutate, isLoading: isMutateLoading } = useMutation();
 
     // Create States
@@ -25,7 +27,8 @@ function UsersPage() {
 
     const { response, isLoading, error, refetch } = useApi('/users', { params });
 
-    const users = response?.data ?? [];
+    const responsedData = response?.data ?? [];
+    const users = responsedData.filter(u => u.id !== user.id);
     const total = response?.total ?? 0;
 
     const handleClose = isMutateLoading ? () => { } : () => setIsCreateOpen(false);

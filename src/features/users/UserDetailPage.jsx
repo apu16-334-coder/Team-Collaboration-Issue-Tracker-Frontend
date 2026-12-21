@@ -3,9 +3,11 @@ import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
 import useMutation from "../../shared/hooks/useMutation";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import Modal from "../../shared/ui/Modal";
 import UserForm from "./UserForm";
+import ConfirmDialog from "../../shared/ui/ConfirmDialog";
+import { AuthContext } from "../auth/AuthContext";
 
 function Field({ label, value }) {
     return (
@@ -21,8 +23,13 @@ function UserDetailPage() {
 
     const { mutate, isLoading: isMutateLoading } = useMutation();
 
+    // Edit States
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editError, setEditError] = useState(null);
+
+    // Deactivate States
+    const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
+    const [deactivateError, setDeactivateError] = useState(null);
 
     const { response, isLoading, error, refetch } = useApi(`/users/${userId}`);
 
@@ -37,6 +44,10 @@ function UserDetailPage() {
     const user = response?.data ?? null;
     if (!user) return null;
 
+    const deactivateMessage = user.role === "member"
+        ? <><strong>{user.name}</strong> will be removed from every team they belong to. Any running issues assigned to them in running projects of those teams will be unassigned.</>
+        : <><strong>{user.name}</strong> will be removed as team lead from every team he or she lead.</>;
+
     async function handleEdit(data) {
         setEditError(null);
 
@@ -45,12 +56,21 @@ function UserDetailPage() {
         else setEditError(result.error);
     }
 
+    async function confirmDeactivate() {
+        setDeactivateError(null);
+
+        const result = await mutate('delete', `/users/${userId}`);
+        if (result.ok) { setIsDeactivateOpen(false); refetch(); }
+        else setDeactivateError(result.error);
+    }
+
     const handleClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
 
     return (
         <div style={{ maxWidth: "720px", margin: "0 auto", padding: "24px" }}>
 
             {/* ---------- Header ---------- */}
+            {}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <h1 style={{ margin: 0 }}>{user.name}</h1>
                 <span
@@ -58,7 +78,7 @@ function UserDetailPage() {
                         padding: "2px 10px",
                         borderRadius: "999px",
                         fontSize: "12px",
-                        background: user.status === "active" ? "#e6f4ea" : "#fce8e6",
+                        background: user.isActive ? "#e6f4ea" : "#fce8e6",
                         color: user.isActive ? "#1e7e34" : "#c5221f",
                     }}
                 >
@@ -89,6 +109,7 @@ function UserDetailPage() {
                     <button
                         type="button"
                         style={{ color: "#c5221f" }}
+                        onClick={() => setIsDeactivateOpen(true)}
                     >
                         Deactivate
                     </button>
@@ -104,7 +125,7 @@ function UserDetailPage() {
 
             </div>
 
-            {/* User edit modal */}
+            {/* user edit modal */}
             <Modal
                 isOpen={isEditOpen}
                 onClose={handleClose}
@@ -119,6 +140,17 @@ function UserDetailPage() {
                 />
             </Modal>
 
+            {/* Decativate confirm Dialog */}
+            <ConfirmDialog
+                isOpen={isDeactivateOpen}
+                title='Deactivate user?'
+                message={deactivateMessage}
+                confirmLabel='Confirm'
+                onConfirm={confirmDeactivate}
+                onCancel={() => setIsDeactivateOpen(false)}
+                isLoading={isMutateLoading}
+                error={deactivateError}
+            />
         </div>
     );
 }
