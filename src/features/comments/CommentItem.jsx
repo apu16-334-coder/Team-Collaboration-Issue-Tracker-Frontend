@@ -75,7 +75,6 @@ function CommentItem({ comment, issueId, onChange, onDelete }) {
                 isLoading={isLoading}
                 error={deleteError}
             />
-
         </li >
     );
 }

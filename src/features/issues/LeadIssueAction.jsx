@@ -3,6 +3,7 @@ import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import Modal from "../../shared/ui/Modal";
 import useApi from "../../shared/hooks/useApi";
+import UpdateIssueDuedateModal from "./UpdateIssueDueDateModal";
 
 function LeadIssueAction({ issue, refetch }) {
     const { mutate, isLoading } = useMutation();
@@ -16,8 +17,7 @@ function LeadIssueAction({ issue, refetch }) {
 
     // Due Date States
     const [isDueDateOpen, setIsDueDateOpen] = useState(false);
-    const [dueDateDraft, setDueDateDraft] = useState(issue.dueDate?.slice(0, 10) ?? "");
-    const [dueDateError, setDueDateError] = useState(null);
+
 
     // Assignee States
     const [isIssueAssigneeOpen, setIsIssueAssigneeOpen] = useState(false);
@@ -40,14 +40,6 @@ function LeadIssueAction({ issue, refetch }) {
 
         if (!response.ok) setCancelError(true)
         else { setIsCancelOpen(false); refetch(); }
-    }
-
-    async function handleUpdateDueDate() {
-        setDueDateError(null);
-
-        const response = await mutate('patch', `/issues/${issue.id}/`, { dueDate: dueDateDraft });
-        if (response.ok) { setIsDueDateOpen(false); refetch(); }
-        else setDueDateError(response.error);
     }
 
     async function handleChangeAssignee() {
@@ -104,32 +96,12 @@ function LeadIssueAction({ issue, refetch }) {
                 />
 
                 {/* ── Update Due Date Modal ── */}
-                <Modal
+                <UpdateIssueDuedateModal
                     isOpen={isDueDateOpen}
-                    onClose={handleDuedateClose}
-                    title="Update Due Date"
-                >
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                            <label style={{ fontWeight: "500" }}>Due Date</label>
-                            <input
-                                type="date"
-                                value={dueDateDraft}
-                                onChange={(e) => setDueDateDraft(e.target.value)}
-                            />
-                            <small style={{ color: "#666" }}>Leave empty to remove the due date.</small>
-                        </div>
-
-                        {dueDateError && <p style={{ color: "red", margin: 0 }}>{dueDateError.message}</p>}
-
-                        <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-                            <button type="button" onClick={handleDuedateClose}>Cancel</button>
-                            <button type="button" onClick={handleUpdateDueDate} disabled={isLoading || dueDateDraft === issue.dueDate?.slice(0, 10)}>
-                                {isLoading ? "Saving..." : "Save Date"}
-                            </button>
-                        </div>
-                    </div>
-                </Modal>
+                    issue={issue}
+                    onClose={() => setIsDueDateOpen(false)}
+                    onSave={refetch}
+                />
 
                 {/* ── Change Assignee Modal ── */}
                 <Modal
