@@ -3,13 +3,14 @@ import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
 import { useState, useContext } from "react";
-import AddMemberModal from "../projects/AddMemberModal"
+import AddMemberModal from "./AddMemberModal"
 import { AuthContext } from "../auth/AuthContext";
 import { can } from "../auth/permissions";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import Modal from "../../shared/ui/Modal";
 import TeamForm from "./TeamForm";
+import AddOrUpdateTeamLeadModal from "./AddOrUpdateTeamLeadModal";
 
 const tabStyle = ({ isActive }) => ({
     marginRight: "16px",
@@ -24,6 +25,9 @@ function TeamDetailPage() {
 
     // Add Member States
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+
+    // Team Lead States
+    const [isTeamLeadOpen, setIsTeamLeadOpen] = useState(false);
 
     // Deactivate States
     const [isDeactivateTeamOpen, setIsDeactivateTeamOpen] = useState(false);
@@ -100,6 +104,9 @@ function TeamDetailPage() {
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
                     {team.isActive ? (
                         <>
+                            <button onClick={() => setIsTeamLeadOpen(true)} >
+                                {!team.teamLead ? 'Add Team Lead' : 'Change Team Lead'}
+                            </button>
                             <button onClick={() => setIsAddMemberOpen(true)} >
                                 Add Members
                             </button>
@@ -169,6 +176,13 @@ function TeamDetailPage() {
                 />
             </ Modal>
 
+            {/* ── Change Team Modal ── */}
+            <AddOrUpdateTeamLeadModal
+                isOpen={isTeamLeadOpen}
+                onClose={() => setIsTeamLeadOpen(false)}
+                team={team}
+                onAdded={refetch}
+            />
         </>
     )
 }

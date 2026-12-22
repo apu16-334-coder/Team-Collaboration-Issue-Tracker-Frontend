@@ -5,10 +5,6 @@ import useApi from "../../shared/hooks/useApi";
 import useDebounce from "../../shared/hooks/useDebounce";
 import useMutation from "../../shared/hooks/useMutation";
 
-// Parent wiring (same shape as your AdminProjectAction modals):
-//   <AddMemberModal isOpen={isAddOpen} team={team}
-//       onClose={() => setIsAddOpen(false)} onAdded={refetch} />
-
 function AddMemberModal({ isOpen, onClose, team, onAdded }) {
     const [draft, setDraft] = useState("");
     const [selected, setSelected] = useState({});

@@ -15,8 +15,11 @@ import ProjectForm from "./ProjectForm";
 const allowedProjectStatuses = ['planning', 'active', 'on_hold', 'completed'];
 
 function ProjectDetailPage() {
+    // status states
     const [statusDraft, setStatusDraft] = useState("");
     const [statusError, setStatusError] = useState(null);
+    
+    // edit states
     const [editError, setEditError] = useState(null);
     const [isEditOpen, setIsEditOpen] = useState(false);
 
