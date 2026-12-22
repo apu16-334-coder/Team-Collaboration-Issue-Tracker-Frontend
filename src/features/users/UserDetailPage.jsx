@@ -31,6 +31,9 @@ function UserDetailPage() {
     const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
     const [deactivateError, setDeactivateError] = useState(null);
 
+    // Reactivate States
+    const [reactivateError, setReactivateError] = useState(null);
+
     const { response, isLoading, error, refetch } = useApi(`/users/${userId}`);
 
     if (isLoading) return <Spinner label="Loading user..." />
@@ -62,6 +65,14 @@ function UserDetailPage() {
         const result = await mutate('delete', `/users/${userId}`);
         if (result.ok) { setIsDeactivateOpen(false); refetch(); }
         else setDeactivateError(result.error);
+    }
+
+    async function handleReactivateUser() {
+        setReactivateError(null);
+
+        const result = await mutate('patch', `/users/${userId}/reactivate`);
+        if (result.ok) { refetch(); }
+        else setReactivateError(result.error);
     }
 
     const handleClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
@@ -118,12 +129,14 @@ function UserDetailPage() {
                 {!user.isActive && <button
                     type="button"
                     style={{ color: "#1e7e34" }}
-
+                    onClick={handleReactivateUser}
                 >
                     Re-activate
                 </button>}
 
             </div>
+
+            {reactivateError && <p style={{ color: "red", margin: 0 }}>{reactivateError.message}</p>}
 
             {/* user edit modal */}
             <Modal
