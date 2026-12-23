@@ -3,7 +3,6 @@ import { AuthContext } from "../auth/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import useMutation from "../../shared/hooks/useMutation";
 
-
 function LoginPage() {
     const [formData, setFormData] = useState({ email: '', password: '' });
     const { login } = useContext(AuthContext);

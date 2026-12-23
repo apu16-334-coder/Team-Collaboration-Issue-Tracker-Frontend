@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Modal from "../../shared/ui/Modal";
 import Spinner from "../../shared/ui/Spinner";
 import useApi from "../../shared/hooks/useApi";

@@ -42,7 +42,6 @@ function CommentItem({ comment, issueId, onChange, onDelete }) {
                 {comment.isEdited && " · edited"}
             </div>
 
-
             {isEditing ?
                 (
                     <CommentForm

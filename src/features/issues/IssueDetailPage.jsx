@@ -55,7 +55,6 @@ function IssueDetailPage() {
     const projectId = issue.project?.id ?? issue.project ?? null;
     const projectTitle = issue.project?.title ?? "Back to project";
 
-
     async function handleStatusUpdate() {
         setStatusError(null);
         const response = await mutate('patch', `/issues/${issueId}`, { status: statusDraft });

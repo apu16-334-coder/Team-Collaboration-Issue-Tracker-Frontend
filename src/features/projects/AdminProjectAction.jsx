@@ -1,11 +1,6 @@
-import { can } from "../auth/permissions";
-import { useContext, useState } from "react";
-import { AuthContext } from "../auth/AuthContext";
+import { useState } from "react";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
-import Modal from "../../shared/ui/Modal";
-import useApi from "../../shared/hooks/useApi";
-import Spinner from "../../shared/ui/Spinner";
 import ProjectDueDateUpdateModal from "./ProjectDueDateUpdateModal";
 import ProjectTeamChangeModal from "./ProjectTeamChangeModal";
 

@@ -8,6 +8,7 @@ import Modal from "../../shared/ui/Modal";
 import UserForm from "./UserForm";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import { AuthContext } from "../auth/AuthContext";
+import UserPasswordChangeOrResetForm from "./UserPasswordChangeOrResetForm";
 
 function Field({ label, value }) {
     return (
@@ -30,6 +31,10 @@ function UserDetailPage() {
     // Deactivate States
     const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
     const [deactivateError, setDeactivateError] = useState(null);
+
+    // Password Reset States
+    const [isPasswordResetOpen, setIsPasswordResetOpen] = useState(false);
+    const [resetError, setResetError] = useState(null);
 
     // Reactivate States
     const [reactivateError, setReactivateError] = useState(null);
@@ -59,7 +64,7 @@ function UserDetailPage() {
         else setEditError(result.error);
     }
 
-    async function confirmDeactivate() {
+    async function handleDeactivate() {
         setDeactivateError(null);
 
         const result = await mutate('delete', `/users/${userId}`);
@@ -75,13 +80,23 @@ function UserDetailPage() {
         else setReactivateError(result.error);
     }
 
-    const handleClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
+    async function handlePasswordReset(data) {
+        setResetError(null);
+
+        const result = await mutate('patch', `/users/${userId}/reset-password`, data);
+        if (result.ok) {setIsPasswordResetOpen(false); refetch(); }
+        else setResetError(result.error);
+    }
+
+    const handleEditClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
+
+    const handlePasswordResetClose = isMutateLoading ? () => { } : () => setIsPasswordResetOpen(false);
 
     return (
         <div style={{ maxWidth: "720px", margin: "0 auto", padding: "24px" }}>
 
             {/* ---------- Header ---------- */}
-            {}
+            { }
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <h1 style={{ margin: 0 }}>{user.name}</h1>
                 <span
@@ -110,10 +125,10 @@ function UserDetailPage() {
                     <button type="button" onClick={() => setIsEditOpen(true)} >
                         Edit Profile
                     </button>
-                    <button type="button" >
+                    {user.role !== 'admin' && <button type="button" >
                         Change Role
-                    </button>
-                    <button type="button" >
+                    </button>}
+                    <button type="button" onClick={() => setIsPasswordResetOpen(true)} >
                         Reset Password
                     </button>
 
@@ -141,13 +156,13 @@ function UserDetailPage() {
             {/* user edit modal */}
             <Modal
                 isOpen={isEditOpen}
-                onClose={handleClose}
+                onClose={handleEditClose}
                 title='Edit User'
             >
                 <UserForm
                     user={user}
                     onSubmit={handleEdit}
-                    onCancel={handleClose}
+                    onCancel={handleEditClose}
                     error={editError}
                     isLoading={isMutateLoading}
                 />
@@ -159,11 +174,27 @@ function UserDetailPage() {
                 title='Deactivate user?'
                 message={deactivateMessage}
                 confirmLabel='Confirm'
-                onConfirm={confirmDeactivate}
+                onConfirm={handleDeactivate}
                 onCancel={() => setIsDeactivateOpen(false)}
                 isLoading={isMutateLoading}
                 error={deactivateError}
             />
+
+            {/* User Password Reset */}
+            <Modal
+                isOpen={isPasswordResetOpen}
+                onClose={handlePasswordResetClose}
+                title='Reset Password'
+            >
+                <UserPasswordChangeOrResetForm
+                    user={user}
+                    onSubmit={handlePasswordReset}
+                    onCancel={handlePasswordResetClose}
+                    error={resetError}
+                    isLoading={isMutateLoading}
+                />
+            </Modal>
+
         </div>
     );
 }
