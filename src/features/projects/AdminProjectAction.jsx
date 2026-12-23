@@ -7,6 +7,7 @@ import Modal from "../../shared/ui/Modal";
 import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ProjectDueDateUpdateModal from "./ProjectDueDateUpdateModal";
+import ProjectTeamChangeModal from "./ProjectTeamChangeModal";
 
 
 function AdminProjectAction({ project, refetch }) {
@@ -22,19 +23,6 @@ function AdminProjectAction({ project, refetch }) {
 
     // Team States
     const [isTeamOpen, setIsTeamOpen] = useState(false);
-    const [teamDraft, setTeamDraft] = useState(project.team?.id ?? "");
-    const [teamError, setTeamError] = useState(null);
-
-    const { response, isLoading: isTeamLoading } = useApi(`/teams?isActive=true&limit=100`, { skip: !isTeamOpen });
-    const teams = response?.data ?? [];
-
-    async function handleUpdateTeam() {
-        setTeamError(null);
-
-        const response = await mutate('patch', `/projects/${project.id}/change-team`, { team: teamDraft || null });
-        if (response.ok) { setIsTeamOpen(false); refetch(); }
-        else setTeamError(response.error);
-    }
 
     async function handleCancel() {
         setCancelError(null);
@@ -51,8 +39,6 @@ function AdminProjectAction({ project, refetch }) {
         if (response.ok) refetch();
         else setActiveError(response.error);
     }
-
-    const handleDuedateClose = isLoading ? () => { } : () => setIsDueDateOpen(false);
 
     const isCompleting = project.status === "completed"; // decides wording only, not the request
 
@@ -109,35 +95,12 @@ function AdminProjectAction({ project, refetch }) {
                 />
 
                 {/* ── Change Team Modal ── */}
-                <Modal
+                <ProjectTeamChangeModal 
                     isOpen={isTeamOpen}
+                    project={project}
                     onClose={() => setIsTeamOpen(false)}
-                    title="Change Project Team"
-                >
-                    {isTeamLoading ? <Spinner /> :
-                        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                                <label style={{ fontWeight: "500" }}>Select Team</label>
-                                <select
-                                    value={teamDraft}
-                                    onChange={(e) => setTeamDraft(e.target.value)}
-                                >
-                                    <option value="">No Team (Unassigned)</option>
-                                    {teams.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-                                </select>
-                            </div>
-
-                            {teamError && <p style={{ color: "red", margin: 0 }}>{teamError.message}</p>}
-
-                            <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-                                <button type="button" onClick={() => setIsTeamOpen(false)}>Cancel</button>
-                                <button type="button" onClick={handleUpdateTeam} disabled={isLoading || teamDraft === (project.team?.id ?? '')}>
-                                    {isLoading ? "Saving..." : "Save Team"}
-                                </button>
-                            </div>
-                        </div>
-                    }
-                </Modal>
+                    onSave={refetch}
+                />
             </div>
         </>
     )
