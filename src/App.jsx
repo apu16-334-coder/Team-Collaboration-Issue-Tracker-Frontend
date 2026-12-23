@@ -15,6 +15,7 @@ import ProjectDetailPage from "./features/projects/ProjectDetailPage";
 import IssueDetailPage from "./features/issues/IssueDetailPage";
 import UsersPage from "./features/users/UsersPage";
 import UserDetailPage from "./features/users/UserDetailPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
 function App() {
 
@@ -37,6 +38,9 @@ function App() {
                         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
 
                         <Route path="/issues/:issueId" element={<IssueDetailPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+
+                        
 
                         {/* Role Protected */}
                         <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>

@@ -130,7 +130,7 @@ function UserDetailPage() {
                     <button type="button" onClick={() => setIsEditOpen(true)} >
                         Edit Profile
                     </button>
-                     <button type="button" onClick={() => setIsRoleChangeOpen(true)} >
+                    <button type="button" onClick={() => setIsRoleChangeOpen(true)} >
                         Change Role
                     </button>
                     <button type="button" onClick={() => setIsPasswordResetOpen(true)} >

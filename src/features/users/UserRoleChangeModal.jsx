@@ -18,6 +18,10 @@ function UserRoleChangeModal({ isOpen, onClose, user, onAdded }) {
         else setRoleError(response.error);
     }
 
+    const roleChangeNotice = user.role === "member"
+        ? <><strong>{user.name}</strong> will be removed from every team they belong to. Any running issues assigned to them in running projects of those teams will be unassigned.</>
+        : <><strong>{user.name}</strong> will be removed as team lead from every team he or she lead.</>;
+
     const handleClose = isMutateLoading ? () => { } : () => {
         onClose();
         setRole(user?.role ?? "");
@@ -38,6 +42,16 @@ function UserRoleChangeModal({ isOpen, onClose, user, onAdded }) {
                     </div>
 
                     {roleError && <p style={{ color: "red", margin: 0 }}>{roleError.message}</p>}
+
+                    {user.role !== 'admin' && <p
+                        style={{
+                            maxWidth: "300px",            // 
+                            fontSize: "0.85rem",
+                            color: "#666",
+                        }}
+                    >
+                        Notice: {roleChangeNotice}
+                    </p>}
 
                     <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
                         <button type="button" onClick={handleClose}>Cancel</button>
