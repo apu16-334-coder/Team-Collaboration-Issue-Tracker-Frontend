@@ -2,7 +2,7 @@ import { useState } from "react";
 import useMutation from "../../shared/hooks/useMutation";
 import Modal from "../../shared/ui/Modal";
 
-function UpdateIssueDuedateModal({ isOpen, issue, onClose, onSave }) {
+function IssueDueDateUpdateModal({ isOpen, issue, onClose, onSave }) {
     const { mutate, isLoading } = useMutation();
 
     const [dueDateDraft, setDueDateDraft] = useState(issue.dueDate?.slice(0, 10) ?? "");
@@ -54,4 +54,4 @@ function UpdateIssueDuedateModal({ isOpen, issue, onClose, onSave }) {
     )
 }
 
-export default UpdateIssueDuedateModal;
+export default IssueDueDateUpdateModal;

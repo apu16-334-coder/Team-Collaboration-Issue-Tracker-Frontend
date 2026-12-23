@@ -1,9 +1,7 @@
 import { useState } from "react";
 import useMutation from "../../shared/hooks/useMutation";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
-import Modal from "../../shared/ui/Modal";
-import useApi from "../../shared/hooks/useApi";
-import UpdateIssueDuedateModal from "./UpdateIssueDueDateModal";
+import IssueDueDateUpdateModal from "./IssueDueDateUpdateModal";
 import IssueAssigneeChangeModal from "./IssueAssigneeChangeModal";
 
 function LeadIssueAction({ issue, refetch }) {
@@ -35,8 +33,6 @@ function LeadIssueAction({ issue, refetch }) {
         if (!response.ok) setCancelError(true)
         else { setIsCancelOpen(false); refetch(); }
     }
-
-    // const isCompleting = project.status === "completed"; // decides wording only, not the request
 
     return (
         <>
@@ -79,7 +75,7 @@ function LeadIssueAction({ issue, refetch }) {
                 />
 
                 {/* ── Update Due Date Modal ── */}
-                <UpdateIssueDuedateModal
+                <IssueDueDateUpdateModal
                     isOpen={isDueDateOpen}
                     issue={issue}
                     onClose={() => setIsDueDateOpen(false)}
