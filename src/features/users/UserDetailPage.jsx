@@ -9,6 +9,7 @@ import UserForm from "./UserForm";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import { AuthContext } from "../auth/AuthContext";
 import UserPasswordChangeOrResetForm from "./UserPasswordChangeOrResetForm";
+import UserRoleChangeModal from "./UserRoleChangeModal";
 
 function Field({ label, value }) {
     return (
@@ -31,6 +32,10 @@ function UserDetailPage() {
     // Deactivate States
     const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
     const [deactivateError, setDeactivateError] = useState(null);
+
+    // Change Role States
+    const [isRoleChangeOpen, setIsRoleChangeOpen] = useState(false);
+
 
     // Password Reset States
     const [isPasswordResetOpen, setIsPasswordResetOpen] = useState(false);
@@ -84,7 +89,7 @@ function UserDetailPage() {
         setResetError(null);
 
         const result = await mutate('patch', `/users/${userId}/reset-password`, data);
-        if (result.ok) {setIsPasswordResetOpen(false); refetch(); }
+        if (result.ok) { setIsPasswordResetOpen(false); refetch(); }
         else setResetError(result.error);
     }
 
@@ -125,9 +130,9 @@ function UserDetailPage() {
                     <button type="button" onClick={() => setIsEditOpen(true)} >
                         Edit Profile
                     </button>
-                    {user.role !== 'admin' && <button type="button" >
+                     <button type="button" onClick={() => setIsRoleChangeOpen(true)} >
                         Change Role
-                    </button>}
+                    </button>
                     <button type="button" onClick={() => setIsPasswordResetOpen(true)} >
                         Reset Password
                     </button>
@@ -194,6 +199,14 @@ function UserDetailPage() {
                     isLoading={isMutateLoading}
                 />
             </Modal>
+
+            {/* Change Role Of User */}
+            <UserRoleChangeModal
+                isOpen={isRoleChangeOpen}
+                onClose={() => setIsRoleChangeOpen(false)}
+                user={user}
+                onAdded={refetch}
+            />
 
         </div>
     );
