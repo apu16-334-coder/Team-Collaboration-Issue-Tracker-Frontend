@@ -4,6 +4,7 @@ import ConfirmDialog from "../../shared/ui/ConfirmDialog";
 import Modal from "../../shared/ui/Modal";
 import useApi from "../../shared/hooks/useApi";
 import UpdateIssueDuedateModal from "./UpdateIssueDueDateModal";
+import IssueAssigneeChangeModal from "./IssueAssigneeChangeModal";
 
 function LeadIssueAction({ issue, refetch }) {
     const { mutate, isLoading } = useMutation();
@@ -12,21 +13,14 @@ function LeadIssueAction({ issue, refetch }) {
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [cancelError, setCancelError] = useState(false);
 
-    // Reopen States
-    const [reopneError, setReopenError] = useState(null);
-
     // Due Date States
     const [isDueDateOpen, setIsDueDateOpen] = useState(false);
 
-
     // Assignee States
     const [isIssueAssigneeOpen, setIsIssueAssigneeOpen] = useState(false);
-    const [assigneeDraft, setAssigneeDraft] = useState(issue?.assignedTo?.id ?? "");
-    const [assigneeError, setAssigneeError] = useState(null);
 
-    const { response } = useApi(`/projects/${issue?.project?.id}`, { skip: !isIssueAssigneeOpen });
-    const { response: responseTeam } = useApi(`/teams/${response?.data?.team?.id}`, { skip: !response?.data?.team });
-    const teamMembers = responseTeam?.data?.members ?? [];
+    // Reopen States
+    const [reopneError, setReopenError] = useState(null);
 
     async function handleReopen() {
         const response = await mutate('patch', `/issues/${issue.id}/re-open`);
@@ -41,17 +35,6 @@ function LeadIssueAction({ issue, refetch }) {
         if (!response.ok) setCancelError(true)
         else { setIsCancelOpen(false); refetch(); }
     }
-
-    async function handleChangeAssignee() {
-        setAssigneeError(null);
-
-        const response = await mutate('patch', `/issues/${issue.id}`, { assignedTo: assigneeDraft || null });
-        if (response.ok) { setIsIssueAssigneeOpen(false); refetch(); }
-        else setAssigneeDraft(response.error);
-    }
-
-    const handleDuedateClose = isLoading ? () => { } : () => setIsDueDateOpen(false);
-    const handleAssigneeClose = isLoading ? () => { } : () => setIsIssueAssigneeOpen(false);
 
     // const isCompleting = project.status === "completed"; // decides wording only, not the request
 
@@ -104,35 +87,12 @@ function LeadIssueAction({ issue, refetch }) {
                 />
 
                 {/* ── Change Assignee Modal ── */}
-                <Modal
+                <IssueAssigneeChangeModal
                     isOpen={isIssueAssigneeOpen}
-                    onClose={handleAssigneeClose}
-                    title="Change Assignee Of Issue"
-                >
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                            <label style={{ fontWeight: "500" }}>Select Team</label>
-                            <select
-                                value={assigneeDraft}
-                                onChange={(e) => setAssigneeDraft(e.target.value)}
-                            >
-                                <option value="">No Members (Unassigned)</option>
-                                {teamMembers.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                            </select>
-                        </div>
-
-                        {assigneeError && <p style={{ color: "red", margin: 0 }}>{assigneeError.message}</p>}
-
-                        <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-                            <button type="button" onClick={handleAssigneeClose}>Cancel</button>
-                            <button type="button" onClick={handleChangeAssignee} disabled={isLoading || assigneeDraft === (issue?.assignedTo?.id ?? '')}>
-                                {isLoading ? "Saving..." : "Save Assignee"}
-                            </button>
-                        </div>
-                    </div>
-
-                </Modal>
+                    issue={issue}
+                    onClose={() => setIsIssueAssigneeOpen(false)}
+                    onSave={refetch}
+                />
 
             </div>
 

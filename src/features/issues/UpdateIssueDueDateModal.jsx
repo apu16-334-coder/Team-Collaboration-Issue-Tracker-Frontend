@@ -21,6 +21,7 @@ function UpdateIssueDuedateModal({ isOpen, issue, onClose, onSave }) {
         setDueDateDraft(issue.dueDate?.slice(0, 10) ?? "");
         setDueDateError(null);
     } 
+    
     return (
         <>
             <Modal
