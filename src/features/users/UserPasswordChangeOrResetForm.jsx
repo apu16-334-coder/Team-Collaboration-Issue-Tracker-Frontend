@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
-function UserPasswordChangeOrResetForm({ change, onSubmit, onCancel, error, isLoading }) {
+function UserPasswordChangeOrResetForm({ change = false, onSubmit, onCancel, error, isLoading }) {
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -30,7 +30,8 @@ function UserPasswordChangeOrResetForm({ change, onSubmit, onCancel, error, isLo
 
     function handleSubmit(event) {
         event.preventDefault();
-        onSubmit({password: newPassword});
+        const data = change ? { currentPassword, newPassword } : { password: newPassword }
+        onSubmit(data);
     }
 
     function handlePasswordCheck(event) {

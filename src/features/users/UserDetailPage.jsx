@@ -3,11 +3,10 @@ import useApi from "../../shared/hooks/useApi";
 import Spinner from "../../shared/ui/Spinner";
 import ErrorState from '../../shared/ui/ErrorState';
 import useMutation from "../../shared/hooks/useMutation";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import Modal from "../../shared/ui/Modal";
 import UserForm from "./UserForm";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog";
-import { AuthContext } from "../auth/AuthContext";
 import UserPasswordChangeOrResetForm from "./UserPasswordChangeOrResetForm";
 import UserRoleChangeModal from "./UserRoleChangeModal";
 
@@ -192,7 +191,6 @@ function UserDetailPage() {
                 title='Reset Password'
             >
                 <UserPasswordChangeOrResetForm
-                    user={user}
                     onSubmit={handlePasswordReset}
                     onCancel={handlePasswordResetClose}
                     error={resetError}

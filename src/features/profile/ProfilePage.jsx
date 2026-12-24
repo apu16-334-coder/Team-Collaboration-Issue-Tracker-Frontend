@@ -1,6 +1,10 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import Spinner from "../../shared/ui/Spinner";
-import { AuthContext } from "../auth/AuthContext";
+import UserForm from "../users/UserForm";
+import Modal from "../../shared/ui/Modal";
+import useMutation from "../../shared/hooks/useMutation";
+import useApi from "../../shared/hooks/useApi";
+import UserPasswordChangeOrResetForm from "../users/UserPasswordChangeOrResetForm";
 
 const roleLabels = { admin: "Admin", team_lead: "Team Lead", member: "Member" };
 
@@ -14,11 +18,20 @@ function InfoRow({ label, value }) {
 }
 
 function ProfilePage() {
-    const { user } = useContext(AuthContext);
+    const { mutate, isLoading: isMutateLoading } = useMutation();
 
-    // Modal open states (blueprint only; hook your modals up here later)
+    // Edit States
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [editError, setEditError] = useState(null);
+
     const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+    const [passwordError, setPasswordError] = useState(false);
+
+    const { response, isLoading, error, refetch } = useApi("/users/me");
+    const user = response?.data;
+
+    if (isLoading) return <Spinner />;
+    if (error || !user) return <p style={{ color: "red" }}>Failed to load profile.</p>;
 
     const initials = user.name
         .split(" ")
@@ -26,6 +39,25 @@ function ProfilePage() {
         .slice(0, 2)
         .join("")
         .toUpperCase();
+
+    async function handleEdit(data) {
+        setEditError(null);
+
+        const result = await mutate('patch', `/users/me`, data);
+        if (result.ok) { setIsEditOpen(false); refetch(); }
+        else setEditError(result.error);
+    }
+
+    async function handlePasswordChange(data) {
+        setPasswordError(null);
+
+        const result = await mutate('patch', `/auth/change-password`, data);
+        if (result.ok) { setIsPasswordOpen(false); refetch(); }
+        else setPasswordError(result.error);
+    }
+
+    const handleEditClose = isMutateLoading ? () => { } : () => setIsEditOpen(false);
+    const handlePasswordClose = isMutateLoading ? () => { } : () => setIsPasswordOpen(false);
 
     return (
         <div style={{ maxWidth: "640px", margin: "0 auto", padding: "24px" }}>
@@ -82,10 +114,35 @@ function ProfilePage() {
                 </div>
             </div>
 
-            {/* Placeholders: mount your modals here when you build them
-            <EditProfileModal isOpen={isEditOpen} user={user} onClose={() => setIsEditOpen(false)} onSave={refetch} />
-            <ChangePasswordModal isOpen={isPasswordOpen} onClose={() => setIsPasswordOpen(false)} />
-            */}
+            {/* edit profile */}
+            <Modal
+                isOpen={isEditOpen}
+                onClose={handleEditClose}
+                title='Edit Profile'
+            >
+                <UserForm
+                    user={user}
+                    onSubmit={handleEdit}
+                    onCancel={handleEditClose}
+                    error={editError}
+                    isLoading={isMutateLoading}
+                />
+            </Modal>
+
+            {/* Change Password  */}
+            <Modal
+                isOpen={isPasswordOpen}
+                onClose={handlePasswordClose}
+                title='Change Password'
+            >
+                <UserPasswordChangeOrResetForm
+                    change={true}
+                    onSubmit={handlePasswordChange}
+                    onCancel={handlePasswordClose}
+                    error={passwordError}
+                    isLoading={isMutateLoading}
+                />
+            </Modal>
         </div>
     );
 }
