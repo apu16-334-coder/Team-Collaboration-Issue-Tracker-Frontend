@@ -1,15 +1,17 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "../auth/AuthContext";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import useMutation from "../../shared/hooks/useMutation";
 
 function LoginPage() {
     const [formData, setFormData] = useState({ email: '', password: '' });
-    const { login } = useContext(AuthContext);
+    const { user, login } = useContext(AuthContext);
     const { mutate, isLoading, error } = useMutation();
 
     const location = useLocation()
     const navigate = useNavigate();
+
+    if (user) return <Navigate to={location.state?.from?.pathname || '/dashboard'} replace />;
 
     function handleChange(event) {
         const { name, value } = event.target

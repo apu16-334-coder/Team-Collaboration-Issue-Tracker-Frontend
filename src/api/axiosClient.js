@@ -6,8 +6,15 @@ const axiosClient = axios.create({
 })
 
 axiosClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        const raw = response.headers['fresh-user'];
+        const freshUser = raw ? JSON.parse(decodeURIComponent(raw)) : null;
+        if (freshUser) window.dispatchEvent(new CustomEvent('auth:user-seen', { detail: freshUser }));
+        return response;
+    },
     (error) => {
+        // axiosClient.js, inside the error branch, after the 401 check:
+        if (error.response?.status === 403) window.dispatchEvent(new Event('auth:recheck'));
         if (error.response?.status === 401 && !error.config?.skipAuthRedirect && window.location.pathname !== '/login') {
             window.location.href = '/login';
         }
